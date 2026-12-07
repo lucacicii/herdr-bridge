@@ -25,7 +25,7 @@
 - **Dual Terminal Host Modes**:
   - **Mode A — VS Code Native (`native`)**: Powered by `vscode.Pseudoterminal` with native shortcuts (`Cmd+F`, `Cmd+K`), drag-and-drop panel layout, live tab title updates, and clickable `path:line` links.
   - **Mode B — Embedded XTerm Webview (`webview`)**: Powered by `@xterm/xterm` with exact shared PTY dimension sync (`Fit: On/Off`), real focus tracking, bracketed multi-line paste, file drag-and-drop (`@relative/path`), and `path:line` editor navigation.
-- **One-Click Editor Code References**: Select code in any editor and right-click **Send Selection to Active Herdr Terminal** to inject `@relative/path#Lstart-end` with the snippet.
+- **One-Click Editor Code References**: Select code in any editor and right-click `Herdr Bridge: Send Reference (@path#L) to Active Terminal` to inject `@relative/path#Lstart-end` with the snippet.
 
 ### Supported AI Coding Agents
 
@@ -64,11 +64,11 @@ When both extensions are installed, they automatically connect via an in-editor 
 ### FAQ
 
 - **How do I install `herdr-core` (`hc`)?**  
-  Click **Install herdr-core** in the sidebar connection bar or run `Herdr Bridge: Install herdr-core` from the Command Palette.
+  Click **Install hc** in the sidebar connection bar or run `Herdr Bridge: Install herdr-core (hc)` from the Command Palette.
 - **Can I keep terminals running when I close VS Code?**  
   Yes. `hc` hosts all PTYs out-of-process. Reopening VS Code automatically reconnects and restores your open Native Herdr terminals.
 - **Can I monitor remote SSH agents in the same sidebar?**  
-  Yes. Open **Herdr Bridge Settings → Machines** (or run `Herdr Bridge: Add Remote Machine`) to add hosts from `~/.ssh/config` and launch remote terminals.
+  Yes. Open **Herdr Bridge Settings → Machines** (or run `Herdr Bridge: Add Machine`) to add hosts from `~/.ssh/config` and launch remote terminals.
 
 ### Development
 
@@ -100,7 +100,7 @@ Press `F5` in VS Code inside this folder to launch the Extension Development Hos
 - **双终端宿主模式无缝切换**：
   - **模式 A（`native`）**：基于 VS Code 原生 `Pseudoterminal` —— 原生快捷键（`Cmd+F`、`Cmd+K`）、自由拖拽分屏、标签页标题动态更新、点击 `path:line` 跳转代码。
   - **模式 B（`webview`）**：内嵌 `@xterm/xterm` 面板 —— 精确同步共享 PTY 尺寸（支持 `Fit: On/Off`）、真实焦点上报、多行 Bracketed Paste、拖入文件自动生成 `@relative/path` 与点击 `path:line` 跳转。
-- **编辑器代码引用联动**：在代码编辑区选中内容后右键 **Send Selection to Active Herdr Terminal**，直接将 `@relative/path#Lstart-end` 与代码片段发送至当前活跃 Herdr 终端。
+- **编辑器代码引用联动**：在代码编辑区选中内容后右键 `Herdr Bridge: Send Reference (@path#L) to Active Terminal`，直接将 `@relative/path#Lstart-end` 与代码片段发送至当前活跃 Herdr 终端。
 
 ### 与 Agent Resume Panel 配合使用
 

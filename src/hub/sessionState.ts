@@ -12,11 +12,7 @@ export function parseSeenTurn(term: HcTerminal): number | undefined {
 }
 
 /**
- * Computes the effective agent state matching Herdr.app's `herdr.seen` semantics:
- * - `done` means the agent finished a turn while the user wasn't looking.
- * - Once any Herdr client records `herdr.seen >= term.turn`, `done` becomes `idle`.
- * - Conversely, a live agent whose raw OSC 7501 state is `idle` with `term.turn > herdr.seen`
- *   (and `turn > 0`) finished while unseen and renders as `done` until looked at.
+ * Effective agent state under Herdr.app's cross-client `herdr.seen` read-receipt protocol.
  */
 export function getEffectiveAgentState(term: HcTerminal): AgentState {
   const raw = term.status?.state;

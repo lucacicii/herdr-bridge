@@ -252,11 +252,8 @@ export class HerdrHub implements vscode.Disposable {
 
   /**
    * Assign a terminal to a Herdr Space by writing the `herdr.space` label in herdr-core.
-   *
-   * The label is the contract: Herdr.app watches label events and gives the terminal a
-   * tab in that space within about a second, whether or not its window is open, so a
-   * single write path covers both cases (verified 2026-11-27: a label-only assignment
-   * produced a tab and a `where` label with the window open).
+   * The label is the contract: Herdr.app turns it into a space tab within about a second,
+   * whether or not its window is open.
    */
   async assignTerminalToSpace(
     terminalId: string,

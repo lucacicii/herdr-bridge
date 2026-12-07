@@ -585,7 +585,6 @@ export class SettingsPanelController implements vscode.Disposable {
       daemonRunning: Boolean(this.deps.hub.getEnvStatus()?.daemon.running),
       machines: machines.map((m) => ({
         ...m,
-        // Pre-format linger command via shellQuoteArg on the host side? Keep raw fields for webview.
         logout_linger_user: m.logout_linger_user ? shellQuoteArg(m.logout_linger_user) : null,
       })),
       sshHosts: this.sshHosts,

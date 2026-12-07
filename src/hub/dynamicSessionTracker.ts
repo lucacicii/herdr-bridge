@@ -587,7 +587,6 @@ export class DynamicSessionTracker {
       prevSnapshot.set(addr, `${res.provider}|${res.sessionId}|${res.session?.title ?? ''}|${res.source}`);
     }
 
-    // Prune vanished terminals
     const activeAddresses = new Set(terminals.map((t) => t.address));
     for (const addr of this.trackStates.keys()) {
       if (!activeAddresses.has(addr)) {
@@ -595,16 +594,13 @@ export class DynamicSessionTracker {
       }
     }
 
-    // Index ARP sessions by provider:id
     const sessionByKey = new Map<string, SessionCandidate>();
     for (const s of sessions) {
       sessionByKey.set(`${s.provider}:${s.id}`, s);
     }
 
-    // Batch OS probes for local live terminals
     const liveHits = this.probeLiveTerminals(terminals);
 
-    // Update per-terminal tracking state
     for (const term of terminals) {
       this.syncTrackState(term, sessions);
     }
@@ -650,7 +646,6 @@ export class DynamicSessionTracker {
         continue;
       }
 
-      // If we already dynamically claimed a session for this terminal (and not pending /new), keep it
       if (!state.pendingNew && state.dynamicSessionId && state.provider) {
         const key = `${state.provider}:${state.dynamicSessionId}`;
         const session = sessionByKey.get(key);
@@ -674,7 +669,6 @@ export class DynamicSessionTracker {
         dynamicCandidates.push(term);
       }
 
-      // Static fallback when not pending a /new session
       if (!state.pendingNew) {
         const staticRef = extractStaticSessionRef(term);
         if (staticRef) {
@@ -760,7 +754,6 @@ export class DynamicSessionTracker {
       claimedKeys.add(`${state.provider}:${picked.id}`);
     }
 
-    // Commit and diff
     this.resolved.clear();
     for (const [addr, res] of nextResolved) {
       this.resolved.set(addr, res);
