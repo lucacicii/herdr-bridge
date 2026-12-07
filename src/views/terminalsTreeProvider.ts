@@ -2,6 +2,7 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import type { ArpSessionInfo } from '../commands/arpBridge';
 import type { HcTerminal, HerdrSpace } from '../hc/types';
+import { extractHerdrAcpTerminalMeta } from '../hub/acpTerminal';
 import type { HerdrHub } from '../hub/herdrHub';
 import { getEffectiveAgentState } from '../hub/sessionMonitor';
 import { formatTerminalDisplayName } from '../terminal/types';
@@ -86,9 +87,10 @@ export class TerminalTreeItem extends vscode.TreeItem {
       : 'herdrTerminalUnassigned';
     this.iconPath = iconForTerminal(terminal);
 
+    const acpMeta = extractHerdrAcpTerminalMeta(terminal);
     const effectiveState = getEffectiveAgentState(terminal);
     const status = terminal.status ? effectiveState : terminal.state;
-    const effectiveCwd = terminal.foreground?.cwd || terminal.cwd;
+    const effectiveCwd = acpMeta?.cwd || terminal.foreground?.cwd || terminal.cwd;
     const folder = effectiveCwd ? path.basename(effectiveCwd) : '';
     const spaceBase = spaceFolder ? path.basename(spaceFolder) : '';
     const folderLabel = folder && folder !== spaceBase ? folder : !spaceBase ? folder : '';

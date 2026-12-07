@@ -3,13 +3,16 @@ import { createHerdrBridgeApi, type HerdrBridgeApi } from './api';
 import {
   ArpSessionResolver,
   invokeArpActionForTerminal,
+  isArpInstalled,
   linkTerminalToArpSession,
+  openAcpChatInArp,
   syncArpContext,
   unlinkTerminalFromArpSession,
 } from './commands/arpBridge';
 import { sendSelectionToActiveTerminal } from './commands/editorRefs';
 import { findHcBinary } from './hc/detector';
 import type { HcTerminal, HerdrSpace } from './hc/types';
+import { isLocalHerdrAcpTerminal } from './hub/acpTerminal';
 import { HerdrHub } from './hub/herdrHub';
 import {
   getEffectiveAgentState,
@@ -121,6 +124,22 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
     showCollapseAll: true,
   });
 
+  const openTerminalById = async (terminalId: string, mode?: TerminalMode): Promise<void> => {
+    if (mode === undefined && isArpInstalled()) {
+      const term =
+        hub.getTerminalById(terminalId) ??
+        (await hub.client.getTerminal(terminalId).catch(() => undefined));
+      const acpMeta = term ? isLocalHerdrAcpTerminal(term) : undefined;
+      if (acpMeta) {
+        void hub.markTerminalSeen(term!.address);
+        if (await openAcpChatInArp(acpMeta.chatId)) {
+          return;
+        }
+      }
+    }
+    await terminalManager.openTerminal(terminalId, mode);
+  };
+
   const watcher = new SessionTransitionWatcher(
     () =>
       vscode.workspace
@@ -128,7 +147,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
         .get<NotificationLevel>('notifications', 'all'),
     (term) => hub.getSpaceNameForTerminal(term),
     (address) => {
-      void terminalManager.openTerminal(address);
+      void openTerminalById(address);
     }
   );
 
@@ -241,7 +260,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
       return;
     }
     try {
-      await terminalManager.openTerminal(terminalId, mode);
+      await openTerminalById(terminalId, mode);
     } catch (err) {
       void vscode.window.showErrorMessage(
         `Failed to open terminal ${terminalId}: ${err instanceof Error ? err.message : String(err)}`

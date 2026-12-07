@@ -1,6 +1,7 @@
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import type { AgentState, HcTerminal } from '../hc/types';
+import { extractHerdrAcpTerminalMeta } from './acpTerminal';
 import { getEffectiveAgentState } from './sessionState';
 
 export { getEffectiveAgentState, getSeenTurnToWrite, HERDR_SEEN_LABEL, parseSeenTurn } from './sessionState';
@@ -45,18 +46,8 @@ const KNOWN_AGENT_APPS = new Set([
   'alma',
 ]);
 
-export function detectAgentProgram(term: HcTerminal): AgentProgramInfo {
-  const sessionPrefix = term.labels?.['alma.session']?.split(':')[0]?.trim();
-  const argv0 = term.argv?.[0] ? path.basename(term.argv[0]) : '';
-  const raw =
-    term.status?.app ||
-    term.template ||
-    term.foreground?.name ||
-    sessionPrefix ||
-    argv0 ||
-    'shell';
+function matchKnownAgentProgram(raw: string): AgentProgramInfo | undefined {
   const norm = raw.toLowerCase();
-
   if (norm.includes('claude')) {
     return { label: 'Claude', isAgent: true, iconKey: 'claude' };
   }
@@ -66,7 +57,7 @@ export function detectAgentProgram(term: HcTerminal): AgentProgramInfo {
   if (norm === 'pi' || norm.startsWith('pi ')) {
     return { label: 'Pi', isAgent: true, iconKey: 'pi' };
   }
-  if (norm === 'omp') {
+  if (norm === 'omp' || norm.startsWith('omp ')) {
     return { label: 'OMP', isAgent: true, iconKey: 'omp' };
   }
   if (norm === 'agy' || norm.includes('antigravity')) {
@@ -89,6 +80,31 @@ export function detectAgentProgram(term: HcTerminal): AgentProgramInfo {
   }
   if (norm.includes('gemini')) {
     return { label: 'Gemini', isAgent: true };
+  }
+  return undefined;
+}
+
+export function detectAgentProgram(term: HcTerminal): AgentProgramInfo {
+  const acpMeta = extractHerdrAcpTerminalMeta(term);
+  if (acpMeta) {
+    const raw = acpMeta.provider || term.status?.app || term.template || 'acp';
+    return matchKnownAgentProgram(raw) ?? { label: raw, isAgent: true };
+  }
+
+  const sessionPrefix = term.labels?.['alma.session']?.split(':')[0]?.trim();
+  const argv0 = term.argv?.[0] ? path.basename(term.argv[0]) : '';
+  const raw =
+    term.status?.app ||
+    term.template ||
+    term.foreground?.name ||
+    sessionPrefix ||
+    argv0 ||
+    'shell';
+  const norm = raw.toLowerCase();
+
+  const known = matchKnownAgentProgram(raw);
+  if (known) {
+    return known;
   }
   if (
     KNOWN_AGENT_APPS.has(norm) ||

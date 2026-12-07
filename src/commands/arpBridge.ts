@@ -4,6 +4,7 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { normalizeDir } from '../api';
 import type { HcTerminal } from '../hc/types';
+import { extractHerdrAcpTerminalMeta } from '../hub/acpTerminal';
 import {
   DynamicSessionTracker,
   TerminalInputCommandDetector,
@@ -64,11 +65,29 @@ export async function syncArpContext(): Promise<void> {
   await vscode.commands.executeCommand('setContext', 'herdrBridge.arpAvailable', isArpInstalled());
 }
 
+export async function openAcpChatInArp(chatId: string): Promise<boolean> {
+  const normalized = chatId.trim();
+  if (!normalized || !isArpInstalled()) {
+    return false;
+  }
+  try {
+    await vscode.commands.executeCommand('agentResume.openChatSession', {
+      provider: 'chat',
+      id: normalized,
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function extractArpSessionRef(
   term: HcTerminal
 ): { provider: string; id?: string; title: string; projectPath: string } | undefined {
+  const acpMeta = extractHerdrAcpTerminalMeta(term);
   const title = term.status?.title || term.title || term.name || term.address;
-  const projectPath = term.foreground?.cwd || term.cwd || term.labels?.workspace || '';
+  const projectPath =
+    acpMeta?.cwd || term.foreground?.cwd || term.cwd || term.labels?.workspace || '';
 
   const staticRef = extractStaticSessionRef(term);
   if (staticRef) {
@@ -366,8 +385,13 @@ export async function invokeArpActionForTerminal(
     projectPath: extracted.projectPath,
   };
 
+  const command =
+    action === 'preview' && extracted.provider === 'chat'
+      ? 'agentResume.openChatSession'
+      : ARP_COMMANDS[action];
+
   try {
-    await vscode.commands.executeCommand(ARP_COMMANDS[action], payload);
+    await vscode.commands.executeCommand(command, payload);
   } catch (err) {
     void vscode.window.showErrorMessage(
       `Failed to invoke Agent Resume Panel: ${err instanceof Error ? err.message : String(err)}`

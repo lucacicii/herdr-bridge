@@ -690,10 +690,10 @@
 
     const badges = document.createElement('span');
     badges.className = 'row-badges';
-    if (term.hasArpLink) {
+    if (term.isAcp || term.hasArpLink) {
       const pill = document.createElement('span');
       pill.className = 'pill-tag';
-      pill.textContent = 'ARP';
+      pill.textContent = term.isAcp ? 'ACP' : 'ARP';
       badges.appendChild(pill);
     }
     const dot = document.createElement('span');

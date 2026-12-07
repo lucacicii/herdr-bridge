@@ -4,6 +4,7 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { extractArpSessionRef, isArpInstalled, type ArpSessionInfo } from '../commands/arpBridge';
 import type { HcTerminal, HerdrSpace } from '../hc/types';
+import { extractHerdrAcpTerminalMeta } from '../hub/acpTerminal';
 import type { ConnectionState, HerdrHub } from '../hub/herdrHub';
 import {
   classifySessionBucket,
@@ -65,6 +66,7 @@ interface SidebarTerminalDto {
   unassigned: boolean;
   hasArpLink: boolean;
   arpSynced: boolean;
+  isAcp?: boolean;
 }
 
 interface SidebarSpaceDto {
@@ -491,10 +493,11 @@ export class SidebarWebviewProvider implements vscode.WebviewViewProvider, vscod
     spaceFolder?: string
   ): SidebarTerminalDto {
     const syncedSession = this.deps.resolveArpSession(term);
+    const acpMeta = extractHerdrAcpTerminalMeta(term);
     const prog = detectAgentProgram(term);
     const effectiveState = getEffectiveAgentState(term);
     const status = term.status ? effectiveState : term.state;
-    const effectiveCwd = term.foreground?.cwd || term.cwd;
+    const effectiveCwd = acpMeta?.cwd || term.foreground?.cwd || term.cwd;
     const folder = effectiveCwd ? path.basename(effectiveCwd) : '';
     const spaceBase = spaceFolder ? path.basename(spaceFolder) : '';
     const folderLabel = folder && folder !== spaceBase ? folder : !spaceBase ? folder : '';
@@ -504,7 +507,9 @@ export class SidebarWebviewProvider implements vscode.WebviewViewProvider, vscod
       `Address: ${term.address}`,
       syncedSession
         ? `Session: [${syncedSession.provider}] ${syncedSession.title} (${syncedSession.id})`
-        : '',
+        : acpMeta
+          ? `ACP Chat: ${acpMeta.chatId}`
+          : '',
       `State: ${term.state} (${effectiveState})`,
       term.foreground?.name ? `Process: ${term.foreground.name}` : '',
       effectiveCwd ? `CWD: ${effectiveCwd}` : '',
@@ -524,20 +529,22 @@ export class SidebarWebviewProvider implements vscode.WebviewViewProvider, vscod
       unassigned: !term.labels?.['herdr.space'],
       hasArpLink: Boolean(syncedSession || extractArpSessionRef(term)?.id),
       arpSynced: Boolean(syncedSession),
+      isAcp: Boolean(acpMeta),
     };
   }
 
   private serializeTerminalForSession(term: HcTerminal): SidebarTerminalDto {
     const syncedSession = this.deps.resolveArpSession(term);
+    const acpMeta = extractHerdrAcpTerminalMeta(term);
     const prog = detectAgentProgram(term);
     const spaceName = this.deps.hub.getSpaceNameForTerminal(term);
     const rawTitle =
       syncedSession?.title || term.status?.title || term.title || term.name || '';
-    const effectiveCwd = term.foreground?.cwd || term.cwd;
+    const effectiveCwd = acpMeta?.cwd || term.foreground?.cwd || term.cwd;
     const displayTitle =
       rawTitle.trim() ||
       spaceName ||
-      (term.cwd ? path.basename(term.cwd) : term.address);
+      (effectiveCwd ? path.basename(effectiveCwd) : term.address);
 
     const progress =
       typeof term.status?.progress === 'number' ? `${term.status.progress}%` : '';
@@ -546,7 +553,9 @@ export class SidebarWebviewProvider implements vscode.WebviewViewProvider, vscod
     const location = spaceName || (effectiveCwd ? path.basename(effectiveCwd) : term.address);
     const description = [location, progress || msgSnippet, age].filter(Boolean).join(' · ');
 
-    const sessionId = term.labels?.['alma.session'] || syncedSession?.id;
+    const sessionId = acpMeta
+      ? `acp:${acpMeta.chatId}`
+      : term.labels?.['alma.session'] || syncedSession?.id;
     const tooltipLines = [
       `${prog.label} (${term.address})`,
       syncedSession ? `Session Title: ${syncedSession.title}` : '',
@@ -570,6 +579,7 @@ export class SidebarWebviewProvider implements vscode.WebviewViewProvider, vscod
       unassigned: !term.labels?.['herdr.space'],
       hasArpLink: Boolean(syncedSession || extractArpSessionRef(term)?.id),
       arpSynced: Boolean(syncedSession),
+      isAcp: Boolean(acpMeta),
     };
   }
 

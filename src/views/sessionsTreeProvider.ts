@@ -2,6 +2,7 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import type { ArpSessionInfo } from '../commands/arpBridge';
 import type { HcTerminal } from '../hc/types';
+import { extractHerdrAcpTerminalMeta } from '../hub/acpTerminal';
 import type { HerdrHub } from '../hub/herdrHub';
 import {
   classifySessionBucket,
@@ -82,10 +83,15 @@ export class SessionTreeItem extends vscode.TreeItem {
     spaceName?: string,
     syncedSession?: ArpSessionInfo
   ) {
+    const acpMeta = extractHerdrAcpTerminalMeta(terminal);
     const prog = detectAgentProgram(terminal);
     const rawTitle =
       syncedSession?.title || terminal.status?.title || terminal.title || terminal.name || '';
-    const displayTitle = rawTitle.trim() || spaceName || (terminal.cwd ? path.basename(terminal.cwd) : terminal.address);
+    const effectiveCwd = acpMeta?.cwd || terminal.foreground?.cwd || terminal.cwd;
+    const displayTitle =
+      rawTitle.trim() ||
+      spaceName ||
+      (effectiveCwd ? path.basename(effectiveCwd) : terminal.address);
     super(`[${prog.label}] ${displayTitle}`, vscode.TreeItemCollapsibleState.None);
 
     this.contextValue = 'herdrSession';
@@ -97,12 +103,13 @@ export class SessionTreeItem extends vscode.TreeItem {
       ? terminal.status.msg.trim().slice(0, 48)
       : '';
     const age = formatRelativeTime(terminal.status_ms || terminal.created_ms);
-    const effectiveCwd = terminal.foreground?.cwd || terminal.cwd;
     const location = spaceName || (effectiveCwd ? path.basename(effectiveCwd) : terminal.address);
 
     this.description = [location, progress || msgSnippet, age].filter(Boolean).join(' · ');
 
-    const sessionId = terminal.labels?.['alma.session'] || syncedSession?.id;
+    const sessionId = acpMeta
+      ? `acp:${acpMeta.chatId}`
+      : terminal.labels?.['alma.session'] || syncedSession?.id;
     this.tooltip = [
       `${prog.label} (${terminal.address})`,
       syncedSession ? `Session Title: ${syncedSession.title}` : '',

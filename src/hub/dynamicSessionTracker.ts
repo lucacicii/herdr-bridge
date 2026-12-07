@@ -3,6 +3,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import type { HcTerminal } from '../hc/types';
+import { extractHerdrAcpTerminalMeta } from './acpTerminal';
 
 export interface SessionCandidate {
   provider: string;
@@ -96,6 +97,12 @@ export function cleanTerminalTitleForMatch(title?: string): string {
 }
 
 export function detectTerminalProvider(term: HcTerminal): string | undefined {
+  const acpMeta = extractHerdrAcpTerminalMeta(term);
+  if (acpMeta?.provider) {
+    const p = normalizeProviderAlias(acpMeta.provider);
+    if (p) return p;
+  }
+
   const fgName = term.foreground?.name ? path.basename(term.foreground.name) : '';
   const fgArgv = term.foreground?.argv ?? [];
   const fgIsShell = fgName ? SHELL_NAMES.has(fgName.toLowerCase()) : false;
@@ -134,6 +141,11 @@ export function detectTerminalProvider(term: HcTerminal): string | undefined {
 export function extractStaticSessionRef(
   term: HcTerminal
 ): { provider: string; id: string; source: 'label' | 'argv' } | undefined {
+  const acpMeta = extractHerdrAcpTerminalMeta(term);
+  if (acpMeta) {
+    return { provider: 'chat', id: acpMeta.chatId, source: 'argv' };
+  }
+
   const alma = term.labels?.['alma.session']?.trim();
   if (alma) {
     const parts = alma.split(':');
@@ -540,7 +552,7 @@ export class DynamicSessionTracker {
   /** Returns whether there are live terminals that benefit from periodic FD/baseline polling. */
   needsPeriodicProbe(): boolean {
     for (const term of this.lastTerminals) {
-      if (!this.isLocalLive(term)) {
+      if (!this.isLocalLive(term) || extractHerdrAcpTerminalMeta(term)) {
         continue;
       }
       const provider = detectTerminalProvider(term);
@@ -603,6 +615,19 @@ export class DynamicSessionTracker {
     const dynamicCandidates: HcTerminal[] = [];
 
     for (const term of terminals) {
+      const acpMeta = extractHerdrAcpTerminalMeta(term);
+      if (acpMeta) {
+        const key = `chat:${acpMeta.chatId}`;
+        nextResolved.set(term.address, {
+          provider: 'chat',
+          sessionId: acpMeta.chatId,
+          session: sessionByKey.get(key),
+          source: 'argv',
+        });
+        claimedKeys.add(key);
+        continue;
+      }
+
       const state = this.trackStates.get(term.address)!;
       const liveHit = liveHits.get(term.address);
 
@@ -703,6 +728,7 @@ export class DynamicSessionTracker {
         (other) =>
           other.address !== term.address &&
           other.state === 'live' &&
+          !extractHerdrAcpTerminalMeta(other) &&
           detectTerminalProvider(other) === state.provider &&
           this.terminalCwd(other) === state.cwd
       );
@@ -761,7 +787,7 @@ export class DynamicSessionTracker {
     const pidsForLsof = new Set<number>();
 
     for (const term of terminals) {
-      if (!this.isLocalLive(term)) {
+      if (!this.isLocalLive(term) || extractHerdrAcpTerminalMeta(term)) {
         continue;
       }
       const provider = detectTerminalProvider(term);

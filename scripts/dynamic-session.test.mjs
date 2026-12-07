@@ -377,8 +377,123 @@ function testSessionSeenState(stateMod) {
   assert.equal(getSeenTurnToWrite(finished), undefined);
 }
 
+function testAcpTerminalExtractionAndBinding(mod, acpMod) {
+  const { DynamicSessionTracker, detectTerminalProvider, extractStaticSessionRef } = mod;
+  const { extractHerdrAcpTerminalMeta, isLocalHerdrAcpTerminal } = acpMod;
+
+  const corruptedOmpAcp = makeTerm({
+    address: 't153',
+    pid: 91128,
+    argv: [
+      'node',
+      '/ext/out/arp-acp.cjs',
+      '--chat-id',
+      '48433bec-bf73-4ea8-a7de-dd772148014b',
+      '--provider',
+      'omp',
+      '--cwd',
+      '/Users/lucas/wz/GitHub/agent-resume-panel',
+      '--panel-home',
+      '/Users/lucas/.agent-resume-panel',
+      '--socket',
+      '/Users/lucas/.agent-resume-panel/acp/run/48433bec-bf73-4ea8-a7de-dd772148014b.sock',
+    ],
+    foreground: { pid: 91128, name: 'node', argv: ['node'], cwd: '/Users/lucas/wz/GitHub/agent-resume-panel' },
+    labels: {
+      'alma.session': 'omp:id:01a24e3c-stale',
+      'arp.acp.chat_id': 'real-chat-1',
+      'arp.acp.provider': 'codex',
+      'arp.acp.session_id': 'real-sess-1',
+      'arp.acp.sock': '/tmp/fake/real-chat-1.sock',
+    },
+    status: { state: 'done', app: 'omp' },
+  });
+
+  assert.deepEqual(extractHerdrAcpTerminalMeta(corruptedOmpAcp), {
+    chatId: '48433bec-bf73-4ea8-a7de-dd772148014b',
+    provider: 'omp',
+    socketPath: '/Users/lucas/.agent-resume-panel/acp/run/48433bec-bf73-4ea8-a7de-dd772148014b.sock',
+    acpSessionId: undefined,
+    panelHome: '/Users/lucas/.agent-resume-panel',
+    cwd: '/Users/lucas/wz/GitHub/agent-resume-panel',
+  });
+  assert.ok(isLocalHerdrAcpTerminal(corruptedOmpAcp));
+  assert.equal(
+    isLocalHerdrAcpTerminal({ ...corruptedOmpAcp, address: 'myserver/t153' }),
+    undefined
+  );
+
+  // Label fallback when argv is not arp-acp
+  assert.deepEqual(
+    extractHerdrAcpTerminalMeta(
+      makeTerm({
+        labels: {
+          'arp.acp.chat_id': 'chat-label-only',
+          'arp.acp.provider': 'agy',
+          'arp.acp.sock': '/tmp/chat-label-only.sock',
+          'arp.acp.session_id': 'agy-sess-1',
+        },
+      })
+    ),
+    {
+      chatId: 'chat-label-only',
+      provider: 'agy',
+      socketPath: '/tmp/chat-label-only.sock',
+      acpSessionId: 'agy-sess-1',
+    }
+  );
+
+  assert.equal(detectTerminalProvider(corruptedOmpAcp), 'omp');
+  assert.deepEqual(extractStaticSessionRef(corruptedOmpAcp), {
+    provider: 'chat',
+    id: '48433bec-bf73-4ea8-a7de-dd772148014b',
+    source: 'argv',
+  });
+
+  // Tracker must resolve directly to provider:'chat' and never run OS tty/lsof probes
+  let ttyCalled = false;
+  let lsofCalled = false;
+  const tracker = new DynamicSessionTracker({
+    normalizePath: (p) => p || '',
+    ttyOfPids: () => {
+      ttyCalled = true;
+      return new Map();
+    },
+    openFilesOfPids: () => {
+      lsofCalled = true;
+      return new Map();
+    },
+  });
+
+  const sessions = [
+    {
+      provider: 'chat',
+      id: '48433bec-bf73-4ea8-a7de-dd772148014b',
+      title: 'ACP Review Chat',
+      projectPath: '/Users/lucas/wz/GitHub/agent-resume-panel',
+      updatedAt: 2_000_000,
+    },
+    {
+      provider: 'omp',
+      id: '01a24e3c-stale',
+      title: 'Stale CLI Session',
+      projectPath: '/Users/lucas/wz/GitHub/agent-resume-panel',
+      updatedAt: 1_000_000,
+    },
+  ];
+
+  tracker.reconcile([corruptedOmpAcp], sessions);
+  assert.equal(ttyCalled, false);
+  assert.equal(lsofCalled, false);
+  const resolved = tracker.getResolved('t153');
+  assert.equal(resolved?.provider, 'chat');
+  assert.equal(resolved?.sessionId, '48433bec-bf73-4ea8-a7de-dd772148014b');
+  assert.equal(resolved?.session?.title, 'ACP Review Chat');
+}
+
 const mod = await loadDynamicTrackerModule();
 const stateMod = await loadModule(path.join('src', 'hub', 'sessionState.ts'));
+const acpMod = await loadModule(path.join('src', 'hub', 'acpTerminal.ts'));
 testInputDetector(mod);
 testOmpLiveTtyAndNew(mod);
 testClaudePidSession(mod);
@@ -386,4 +501,5 @@ testAgyOpenFileDetection(mod);
 testCodexBaselineAndDynamicNew(mod);
 testTwoTerminalsSameDirNoCrossTalk(mod);
 testSessionSeenState(stateMod);
+testAcpTerminalExtractionAndBinding(mod, acpMod);
 console.log('All dynamic session tracker tests passed.');
