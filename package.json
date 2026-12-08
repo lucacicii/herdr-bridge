@@ -2,7 +2,7 @@
   "name": "herdr-core-bridge",
   "displayName": "Herdr Core Bridge",
   "description": "Manage live AI coding agent terminals (Claude Code, Codex, Antigravity, OMP, Pi, OpenCode, Cursor, Grok) in VS Code via herdr-core (hc) — Spaces, session status monitor, dynamic session title sync, Native & xterm.js PTY attach, remote SSH machines, and @path#L references.",
-  "version": "0.6.5",
+  "version": "0.7.0",
   "publisher": "lucacicii",
   "icon": "resources/icon.png",
   "license": "MIT",
@@ -94,44 +94,13 @@
           "id": "herdrBridge.panel",
           "name": "Herdr Bridge",
           "type": "webview",
-          "icon": "resources/activity-icon.svg",
-          "when": "config.herdrBridge.sidebarViewMode != 'tree'"
-        },
-        {
-          "id": "herdrBridge.statusView",
-          "name": "Connection",
-          "when": "config.herdrBridge.sidebarViewMode != 'webview'"
-        },
-        {
-          "id": "herdrBridge.sessionsView",
-          "name": "Sessions",
-          "when": "config.herdrBridge.sidebarViewMode != 'webview'"
-        },
-        {
-          "id": "herdrBridge.terminalsView",
-          "name": "Spaces & Terminals",
-          "when": "config.herdrBridge.sidebarViewMode != 'webview'"
+          "icon": "resources/activity-icon.svg"
         }
       ]
     },
     "configuration": {
       "title": "Herdr Bridge",
       "properties": {
-        "herdrBridge.sidebarViewMode": {
-          "type": "string",
-          "enum": [
-            "webview",
-            "tree",
-            "both"
-          ],
-          "enumDescriptions": [
-            "Unified WebviewView panel (tabs for Spaces & Sessions + collapsible Connection bar)",
-            "Legacy VS Code TreeViews (Connection, Sessions, Spaces & Terminals)",
-            "Show both the unified panel and legacy TreeViews"
-          ],
-          "default": "webview",
-          "description": "Sidebar presentation mode: webview (unified panel), tree (legacy tree views), or both."
-        },
         "herdrBridge.socketPath": {
           "type": "string",
           "default": "",
@@ -405,120 +374,6 @@
       }
     ],
     "menus": {
-      "view/title": [
-        {
-          "command": "herdrBridge.newSpace",
-          "when": "view == herdrBridge.terminalsView",
-          "group": "navigation@1"
-        },
-        {
-          "command": "herdrBridge.newTerminal",
-          "when": "view == herdrBridge.terminalsView",
-          "group": "navigation@2"
-        },
-        {
-          "command": "herdrBridge.switchMode",
-          "when": "view == herdrBridge.terminalsView",
-          "group": "navigation@3"
-        },
-        {
-          "command": "herdrBridge.refresh",
-          "when": "view == herdrBridge.terminalsView",
-          "group": "navigation@4"
-        },
-        {
-          "command": "herdrBridge.openSettings",
-          "when": "view == herdrBridge.terminalsView",
-          "group": "navigation@5"
-        },
-        {
-          "command": "herdrBridge.refresh",
-          "when": "view == herdrBridge.statusView",
-          "group": "navigation"
-        },
-        {
-          "command": "herdrBridge.refresh",
-          "when": "view == herdrBridge.sessionsView",
-          "group": "navigation"
-        }
-      ],
-      "view/item/context": [
-        {
-          "command": "herdrBridge.newTerminalInSpace",
-          "when": "view == herdrBridge.terminalsView && viewItem == herdrSpace",
-          "group": "inline"
-        },
-        {
-          "command": "herdrBridge.openSpaceFolder",
-          "when": "view == herdrBridge.terminalsView && viewItem == herdrSpace",
-          "group": "1_space@1"
-        },
-        {
-          "command": "herdrBridge.renameSpace",
-          "when": "view == herdrBridge.terminalsView && viewItem == herdrSpace",
-          "group": "1_space@2"
-        },
-        {
-          "command": "herdrBridge.openTerminalNative",
-          "when": "(view == herdrBridge.terminalsView && (viewItem == herdrTerminal || viewItem == herdrTerminalUnassigned)) || (view == herdrBridge.sessionsView && viewItem == herdrSession)",
-          "group": "1_open@1"
-        },
-        {
-          "command": "herdrBridge.openTerminalWebview",
-          "when": "(view == herdrBridge.terminalsView && (viewItem == herdrTerminal || viewItem == herdrTerminalUnassigned)) || (view == herdrBridge.sessionsView && viewItem == herdrSession)",
-          "group": "1_open@2"
-        },
-        {
-          "command": "herdrBridge.adoptTerminalToSpace",
-          "when": "view == herdrBridge.terminalsView && viewItem == herdrTerminalUnassigned",
-          "group": "2_space@1"
-        },
-        {
-          "command": "herdrBridge.interruptTerminal",
-          "when": "(view == herdrBridge.terminalsView && (viewItem == herdrTerminal || viewItem == herdrTerminalUnassigned)) || (view == herdrBridge.sessionsView && viewItem == herdrSession)",
-          "group": "3_control@1"
-        },
-        {
-          "command": "herdrBridge.killTerminal",
-          "when": "(view == herdrBridge.terminalsView && (viewItem == herdrTerminal || viewItem == herdrTerminalUnassigned)) || (view == herdrBridge.sessionsView && viewItem == herdrSession)",
-          "group": "3_control@2"
-        },
-        {
-          "command": "herdrBridge.previewInArp",
-          "when": "herdrBridge.arpAvailable && ((view == herdrBridge.terminalsView && (viewItem == herdrTerminal || viewItem == herdrTerminalUnassigned)) || (view == herdrBridge.sessionsView && viewItem == herdrSession))",
-          "group": "4_arp@1"
-        },
-        {
-          "command": "herdrBridge.openNoteInArp",
-          "when": "herdrBridge.arpAvailable && ((view == herdrBridge.terminalsView && (viewItem == herdrTerminal || viewItem == herdrTerminalUnassigned)) || (view == herdrBridge.sessionsView && viewItem == herdrSession))",
-          "group": "4_arp@2"
-        },
-        {
-          "command": "herdrBridge.setGtdInArp",
-          "when": "herdrBridge.arpAvailable && ((view == herdrBridge.terminalsView && (viewItem == herdrTerminal || viewItem == herdrTerminalUnassigned)) || (view == herdrBridge.sessionsView && viewItem == herdrSession))",
-          "group": "4_arp@3"
-        },
-        {
-          "command": "herdrBridge.linkToArpSession",
-          "when": "herdrBridge.arpAvailable && view == herdrBridge.terminalsView && (viewItem == herdrTerminal || viewItem == herdrTerminalUnassigned)",
-          "group": "4_arp@4"
-        },
-        {
-          "command": "herdrBridge.unlinkFromArpSession",
-          "when": "herdrBridge.arpAvailable && view == herdrBridge.terminalsView && (viewItem == herdrTerminal || viewItem == herdrTerminalUnassigned)",
-          "group": "4_arp@5"
-        },
-        {
-          "command": "herdrBridge.configureSpaceMenu",
-          "when": "view == herdrBridge.terminalsView && viewItem == herdrSpace",
-          "group": "9_customize@1"
-        },
-        {
-          "command": "herdrBridge.configureTerminalMenu",
-          "when": "(view == herdrBridge.terminalsView && (viewItem == herdrTerminal || viewItem == herdrTerminalUnassigned)) || (view == herdrBridge.sessionsView && viewItem == herdrSession)",
-          "group": "9_customize@1"
-        }
-      ],
       "editor/context": [
         {
           "command": "herdrBridge.sendSelectionToTerminal",

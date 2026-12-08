@@ -675,17 +675,8 @@ function rowHoverButtonLabels(row) {
     {
       id: 'general',
       title: 'General',
-      description: 'Sidebar layout and agent session notifications.',
+      description: 'Agent session notifications.',
       fields: [
-        {
-          key: 'sidebarViewMode',
-          label: 'Sidebar View Mode',
-          description: 'Sidebar mode',
-          type: 'enum',
-          default: 'webview',
-          enum: ['webview', 'tree', 'both'],
-          enumLabels: { webview: 'Unified', tree: 'Tree', both: 'Both' },
-        },
         {
           key: 'notifications',
           label: 'Session Notifications',
@@ -748,7 +739,6 @@ function rowHoverButtonLabels(row) {
     activeSection: 'terminalMenu',
     sections: sectionsPayload,
     values: {
-      sidebarViewMode: 'webview',
       notifications: 'all',
       terminalMode: 'native',
       historyLines: 1000,
@@ -852,12 +842,12 @@ function rowHoverButtonLabels(row) {
 
   // Switch sections and modify general/terminal/connection settings
   navButtons.find((b) => b.dataset.section === 'general').dispatchEvent('click');
-  const sidebarSelect = h.elements
+  const notificationsSelect = h.elements
     .get('settings-fields')
     .querySelectorAll('.settings-select')
-    .find((s) => s.dataset.key === 'sidebarViewMode');
-  sidebarSelect.value = 'both';
-  sidebarSelect.dispatchEvent('change');
+    .find((s) => s.dataset.key === 'notifications');
+  notificationsSelect.value = 'attentionOnly';
+  notificationsSelect.dispatchEvent('change');
 
   navButtons.find((b) => b.dataset.section === 'terminal').dispatchEvent('click');
   const historyInput = h.elements
@@ -884,7 +874,7 @@ function rowHoverButtonLabels(row) {
   h.elements.get('save-settings').dispatchEvent('click');
   const saveMsg = [...h.postedMessages].reverse().find((m) => m.type === 'save');
   assert.ok(saveMsg, 'save message should be posted');
-  assert.equal(saveMsg.patch.sidebarViewMode, 'both');
+  assert.equal(saveMsg.patch.notifications, 'attentionOnly');
   assert.equal(saveMsg.patch.historyLines, 2500);
   assert.equal(saveMsg.patch.socketPath, '/tmp/custom.sock');
   assert.equal(saveMsg.patch.autoStartDaemon, false);

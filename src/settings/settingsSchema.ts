@@ -33,22 +33,8 @@ export function getSettingSections(): SettingSection[] {
     {
       id: 'general',
       title: 'General',
-      description: 'Sidebar layout and agent session notifications.',
+      description: 'Agent session notifications.',
       fields: [
-        {
-          key: 'sidebarViewMode',
-          label: 'Sidebar View Mode',
-          description:
-            'Choose between the unified Webview panel, legacy VS Code TreeViews, or both.',
-          type: 'enum',
-          default: 'webview',
-          enum: ['webview', 'tree', 'both'],
-          enumLabels: {
-            webview: 'Unified Webview Panel',
-            tree: 'Legacy VS Code TreeViews',
-            both: 'Show Both',
-          },
-        },
         {
           key: 'notifications',
           label: 'Session Notifications',

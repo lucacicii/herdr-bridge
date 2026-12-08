@@ -54,7 +54,6 @@ When both extensions are installed, they automatically connect via an in-editor 
 
 ### Configuration
 
-- `herdrBridge.sidebarViewMode`: Sidebar presentation (`"webview"`, `"tree"`, or `"both"`).
 - `herdrBridge.terminalMode`: Default terminal mode (`"native"` or `"webview"`).
 - `herdrBridge.socketPath`: Custom `hc` Unix socket path (defaults to `HC_SOCKET` or `~/.local/state/herdr-core/default/default.sock`).
 - `herdrBridge.autoStartDaemon`: Automatically start `hc server start` when installed (default `true`).
@@ -118,7 +117,6 @@ Press `F5` in VS Code inside this folder to launch the Extension Development Hos
 
 ### 配置项
 
-- `herdrBridge.sidebarViewMode`：侧边栏展示模式（`"webview"`、`"tree"` 或 `"both"`）。
 - `herdrBridge.terminalMode`：默认终端模式（`"native"` 或 `"webview"`）。
 - `herdrBridge.socketPath`：自定义 `hc` Unix Socket 路径（默认读取 `HC_SOCKET` 或 `~/.local/state/herdr-core/default/default.sock`）。
 - `herdrBridge.autoStartDaemon`：当本地已安装 `hc` 时自动执行 `hc server start`（默认 `true`）。

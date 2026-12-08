@@ -22,15 +22,8 @@ import {
 import { SettingsPanelController } from './settings/settingsPanel';
 import { TerminalManager } from './terminal/manager';
 import { formatTerminalDisplayName, type TerminalMode } from './terminal/types';
-import { SessionsTreeProvider } from './views/sessionsTreeProvider';
 import { SidebarWebviewProvider } from './views/sidebarWebviewProvider';
 import { HerdrStatusBar } from './views/statusBar';
-import { StatusTreeProvider } from './views/statusTreeProvider';
-import {
-  SpaceTreeItem,
-  TerminalsTreeProvider,
-  type TerminalTreeItem,
-} from './views/terminalsTreeProvider';
 
 function getConfiguredSocketPath(): string {
   return vscode.workspace.getConfiguration('herdrBridge').get<string>('socketPath', '').trim();
@@ -40,19 +33,24 @@ function getAutoStartConfig(): boolean {
   return vscode.workspace.getConfiguration('herdrBridge').get<boolean>('autoStartDaemon', true);
 }
 
-type SidebarViewMode = 'webview' | 'tree' | 'both';
-
-function getSidebarViewMode(): SidebarViewMode {
-  const raw = vscode.workspace
-    .getConfiguration('herdrBridge')
-    .get<string>('sidebarViewMode', 'webview');
-  return raw === 'tree' || raw === 'both' ? raw : 'webview';
+function getSessionBadge(hub: HerdrHub): vscode.ViewBadge | undefined {
+  const summary = hub.getSessionSummary();
+  if (summary.needsYou > 0) {
+    return {
+      value: summary.needsYou,
+      tooltip: `${summary.needsYou} session(s) need attention`,
+    };
+  }
+  if (summary.working > 0) {
+    return {
+      value: summary.working,
+      tooltip: `${summary.working} session(s) working`,
+    };
+  }
+  return undefined;
 }
 
 function resolveSpaceFromArg(hub: HerdrHub, arg: unknown): HerdrSpace | undefined {
-  if (arg instanceof SpaceTreeItem) {
-    return arg.space;
-  }
   if (arg && typeof arg === 'object' && 'space' in arg) {
     return (arg as { space?: HerdrSpace }).space;
   }
@@ -67,16 +65,14 @@ function resolveTerminalIdArg(arg: unknown): string | undefined {
     return arg;
   }
   if (arg && typeof arg === 'object' && 'terminal' in arg) {
-    const item = arg as TerminalTreeItem;
-    return item.terminal?.address;
+    return (arg as { terminal?: HcTerminal }).terminal?.address;
   }
   return undefined;
 }
 
 function resolveTerminalFromArg(hub: HerdrHub, arg: unknown): HcTerminal | undefined {
   if (arg && typeof arg === 'object' && 'terminal' in arg) {
-    const item = arg as TerminalTreeItem;
-    return item.terminal;
+    return (arg as { terminal?: HcTerminal }).terminal;
   }
   const id = resolveTerminalIdArg(arg);
   return id ? hub.getTerminalById(id) : undefined;
@@ -99,9 +95,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
     (address) => arpResolver.clearTerminalInput(address)
   );
   let hubInitPromise: Promise<void> | undefined;
-  const statusProvider = new StatusTreeProvider(hub, terminalManager);
-  const sessionsProvider = new SessionsTreeProvider(hub, (t) => arpResolver.resolveForTerminal(t));
-  const terminalsProvider = new TerminalsTreeProvider(hub, (t) => arpResolver.resolveForTerminal(t));
   const sidebarProvider = new SidebarWebviewProvider({
     context,
     hub,
@@ -113,15 +106,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
     context,
     hub,
     onDidSave: () => {
-      statusProvider.refresh();
       statusBar.update();
       sidebarProvider.scheduleRefresh();
     },
-  });
-
-  const sessionsTreeView = vscode.window.createTreeView('herdrBridge.sessionsView', {
-    treeDataProvider: sessionsProvider,
-    showCollapseAll: true,
   });
 
   const openTerminalById = async (terminalId: string, mode?: TerminalMode): Promise<void> => {
@@ -154,14 +141,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
   const updateMonitoring = (): void => {
     terminalManager.markFocusedTerminalSeen();
     arpResolver.syncNow(false);
-    const badge = sessionsProvider.getBadge();
-    if (getSidebarViewMode() === 'tree') {
-      sessionsTreeView.badge = badge;
-      sidebarProvider.setBadge(undefined);
-    } else {
-      sidebarProvider.setBadge(badge);
-      sessionsTreeView.badge = undefined;
-    }
+    sidebarProvider.setBadge(getSessionBadge(hub));
     watcher.process(hub.getTerminals());
     terminalManager.refreshDisplayNames();
     sidebarProvider.scheduleRefresh();
@@ -171,10 +151,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
     hub,
     arpResolver,
     terminalManager,
-    statusProvider,
-    sessionsProvider,
-    sessionsTreeView,
-    terminalsProvider,
     sidebarProvider,
     settingsPanel,
     statusBar,
@@ -187,8 +163,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
       settingsPanel.postMachinesState();
     }),
     arpResolver.onDidChange(() => {
-      sessionsProvider.refresh();
-      terminalsProvider.refresh();
       terminalManager.refreshDisplayNames();
       sidebarProvider.scheduleRefresh();
     }),
@@ -196,8 +170,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
       void syncArpContext().then(() => sidebarProvider.scheduleRefresh());
       void arpResolver.ensureConnected();
     }),
-    vscode.window.registerTreeDataProvider('herdrBridge.statusView', statusProvider),
-    vscode.window.registerTreeDataProvider('herdrBridge.terminalsView', terminalsProvider),
     vscode.window.registerWebviewPanelSerializer('herdrBridge.xtermTerminal', {
       async deserializeWebviewPanel(panel, state) {
         await hubInitPromise?.catch(() => undefined);
@@ -217,12 +189,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
         hub.setSocketPath(getConfiguredSocketPath());
       }
       if (e.affectsConfiguration('herdrBridge.terminalMode')) {
-        statusProvider.refresh();
         statusBar.update();
         sidebarProvider.scheduleRefresh();
-      }
-      if (e.affectsConfiguration('herdrBridge.sidebarViewMode')) {
-        updateMonitoring();
       }
       if (
         e.affectsConfiguration('herdrBridge.terminalMenu') ||
@@ -342,7 +310,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
       await vscode.workspace
         .getConfiguration('herdrBridge')
         .update('terminalMode', picked.mode, vscode.ConfigurationTarget.Global);
-      statusProvider.refresh();
       statusBar.update();
       sidebarProvider.scheduleRefresh();
     }),
