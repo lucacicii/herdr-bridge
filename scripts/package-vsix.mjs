@@ -19,3 +19,4 @@ execFileSync(
 const sizeKb = (statSync(outPath).size / 1024).toFixed(1);
 console.log(`\nPackaged unified VSIX: ${outPath} (${sizeKb} KB)`);
 console.log(`Extension ID: ${pkg.publisher}.${pkg.name}`);
+console.log(`Changelog:    ${join(root, 'CHANGELOG.md')} (v${pkg.version})`);

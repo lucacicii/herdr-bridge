@@ -40,7 +40,7 @@ try {
 if (!existsSync(vsixPath)) {
   throw new Error(`VSIX not found at ${vsixPath}. Run "pnpm run package" first.`);
 }
-const unzipList = execFileSync('unzip', ['-l', vsixPath], { encoding: 'utf8' });
+const unzipList = execFileSync('unzip', ['-l', vsixPath], { encoding: 'utf8' }).toLowerCase();
 const requiredEntries = [
   'extension/package.json',
   'extension/dist/extension.js',
@@ -56,10 +56,14 @@ const requiredEntries = [
   'extension/resources/activity-icon.svg',
   'extension/resources/agents/claude.svg',
   'extension/resources/agents/dark/opencode.svg',
-  'extension/LICENSE',
+  'extension/LICENSE.txt',
+  // vsce lowercases the root README/CHANGELOG it packs into the VSIX.
+  'extension/changelog.md',
+  'extension/readme.md',
 ];
 for (const entry of requiredEntries) {
-  if (!unzipList.includes(entry)) {
+  // VSIX paths are compared case-insensitively: vsce lowercases README/CHANGELOG.
+  if (!unzipList.includes(entry.toLowerCase())) {
     throw new Error(`VSIX is missing required file: ${entry}`);
   }
 }

@@ -7,7 +7,7 @@
 [![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/lucacicii.herdr-core-bridge?label=VS%20Code%20Marketplace&color=007acc)](https://marketplace.visualstudio.com/items?itemName=lucacicii.herdr-core-bridge)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/lucacicii/herdr-bridge/blob/main/LICENSE)
 
-[English](#english) | [中文](#中文)
+[English](#english) | [中文](#中文) | [Changelog](CHANGELOG.md)
 
 ---
 
@@ -53,6 +53,8 @@ When both extensions are installed, they automatically connect via an in-editor 
 - **Seamless Resume & Dispatch**: Agent Resume Panel displays live Herdr status badges in its tree views, auto-resumes Herdr-tracked sessions through Herdr Core Bridge, and syncs project aliases to Herdr Space names.
 
 ### Configuration
+
+Release notes live in [CHANGELOG.md](CHANGELOG.md).
 
 - `herdrBridge.terminalMode`: Default terminal mode (`"native"` or `"webview"`).
 - `herdrBridge.socketPath`: Custom `hc` Unix socket path (defaults to `HC_SOCKET` or `~/.local/state/herdr-core/default/default.sock`).
@@ -116,6 +118,8 @@ Press `F5` in VS Code inside this folder to launch the Extension Development Hos
 - **无缝恢复与别名同步**：Agent Resume Panel 侧边栏会实时展示 Herdr 运行状态徽标、自动通过 Herdr Core Bridge 恢复会话，并将项目别名自动同步为 Herdr Space 名称。
 
 ### 配置项
+
+发布说明见 [CHANGELOG.md](CHANGELOG.md)。
 
 - `herdrBridge.terminalMode`：默认终端模式（`"native"` 或 `"webview"`）。
 - `herdrBridge.socketPath`：自定义 `hc` Unix Socket 路径（默认读取 `HC_SOCKET` 或 `~/.local/state/herdr-core/default/default.sock`）。

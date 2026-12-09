@@ -37,6 +37,9 @@ jobs:
       - name: Test
         run: pnpm run test
 
+      - name: Generate release notes from CHANGELOG.md
+        run: node scripts/release-notes.mjs --out "$RUNNER_TEMP/release-notes.md"
+
       - name: Package unified VSIX
         run: pnpm run package
 
@@ -58,4 +61,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*.vsix
+          body_path: ${{ runner.temp }}/release-notes.md
           generate_release_notes: true
