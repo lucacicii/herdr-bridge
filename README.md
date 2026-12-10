@@ -51,6 +51,7 @@ When both extensions are installed, they automatically connect via an in-editor 
 - **One-Click Context Actions**: Right-click any terminal in Herdr Bridge to **Preview**, **Open Note**, or **Set GTD Status** directly in Agent Resume Panel.
 - **Manual Link / Unlink**: Right-click any terminal to **Link Terminal to Agent Resume Session...** or unlink it with conflict protection.
 - **Seamless Resume & Dispatch**: Agent Resume Panel displays live Herdr status badges in its tree views, auto-resumes Herdr-tracked sessions through Herdr Core Bridge, and syncs project aliases to Herdr Space names.
+- **ACP Chat Sessions in the Live Status Board**: terminals hosting `arp-acp` chats are recognised as agent terminals, so every ACP conversation reports its live `working` / `blocked` / `done` / `idle` state in the same Needs You / Working / Done / Idle groups, title sync, and notifications as CLI agents — no separate panel required.
 
 ### Configuration
 
@@ -120,6 +121,7 @@ Press `F5` in VS Code inside this folder to launch the Extension Development Hos
 - **终端右键快捷操作**：在 Herdr Bridge 终端列表右键即可直接调用 Agent Resume Panel 打开**会话预览**、**Markdown 笔记**或设置 **GTD 状态**。
 - **手动关联 / 解除关联**：支持右键将任意终端手动绑定或解绑到指定 Agent Resume 会话，并提供冲突校验保护。
 - **无缝恢复与别名同步**：Agent Resume Panel 侧边栏会实时展示 Herdr 运行状态徽标、自动通过 Herdr Core Bridge 恢复会话，并将项目别名自动同步为 Herdr Space 名称。
+- **ACP 对话纳入实时状态看板**：承载 `arp-acp` 对话的终端会被识别为 Agent 终端，每个 ACP 对话都会以 `working` / `blocked` / `done` / `idle` 状态出现在与 CLI Agent 相同的 Needs You / Working / Done / Idle 分组中，并共享标题同步与状态跃迁通知，无需额外面板。
 
 ### 配置项
 
@@ -180,6 +182,7 @@ pnpm run verify:publish
 - **ワンクリックのコンテキストアクション**：Herdr Bridge のターミナルを右クリックして、Agent Resume Panel の**プレビュー**、**Markdown ノート**、**GTD ステータス設定**を直接実行できます。
 - **手動リンク／リンク解除**：任意のターミナルを Agent Resume セッションにリンク、または競合保護付きでリンク解除できます。
 - **シームレスな復元とエイリアス同期**：Agent Resume Panel のツリーには Herdr のライブ状態バッジが表示され、Herdr Core Bridge 経由でセッションを復元し、プロジェクトのエイリアスを Herdr Space 名に同期します。
+- **ACP チャットをライブ状態ボードに統合**：`arp-acp` チャットをホストするターミナルはエージェントターミナルとして認識され、各 ACP 会話の `working` / `blocked` / `done` / `idle` 状態が CLI エージェントと同じ Needs You / Working / Done / Idle グループに表示されます。タイトル同期と状態遷移通知も共通で、専用パネルは不要です。
 
 ### 設定
 

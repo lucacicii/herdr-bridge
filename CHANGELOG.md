@@ -10,6 +10,10 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 
 ### [Unreleased]
 
+#### Added
+
+- **ACP chat sessions in the live status board**: `arp-acp` terminals are now recognised as agent terminals, so each ACP conversation reports its live `working` / `blocked` / `done` / `idle` state in the same Needs You / Working / Done / Idle groups, title sync, and notifications as CLI agents.
+
 ### [0.7.1]
 
 #### Added
@@ -132,6 +136,10 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 
 ### [Unreleased]
 
+#### 新增
+
+- **ACP 对话纳入实时状态看板**：`arp-acp` 终端会被识别为 Agent 终端，每个 ACP 对话以 `working` / `blocked` / `done` / `idle` 状态出现在与 CLI Agent 相同的 Needs You / Working / Done / Idle 分组中，并共享标题同步与状态跃迁通知。
+
 ### [0.7.1]
 
 #### 新增
@@ -253,6 +261,10 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 ## 日本語
 
 ### [Unreleased]
+
+#### 追加
+
+- **ACP チャットをライブ状態ボードに統合**：`arp-acp` ターミナルはエージェントターミナルとして認識され、各 ACP 会話の `working` / `blocked` / `done` / `idle` 状態が CLI エージェントと同じ Needs You / Working / Done / Idle グループに表示され、タイトル同期と状態遷移通知も共有します。
 
 ### [0.7.1]
 
