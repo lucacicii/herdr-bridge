@@ -10,6 +10,8 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 
 ### [Unreleased]
 
+### [0.7.2]
+
 #### Added
 
 - **ACP chat sessions in the live status board**: terminals running Agent Resume Panel's `arp-acp` chat runtime are recognised as agent terminals, so each ACP conversation reports its live `working` / `blocked` / `done` / `idle` state in the same Needs You / Working / Done / Idle groups, title sync, and notifications as CLI agents. The runtime, `arp.acp.*` labels and the ACP view come from Agent Resume Panel (`agentResume.openChatSession`); without it these terminals stay plain PTYs.
@@ -136,6 +138,8 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 
 ### [Unreleased]
 
+### [0.7.2]
+
 #### 新增
 
 - **ACP 对话纳入实时状态看板**：运行 Agent Resume Panel `arp-acp` 对话运行时的终端会被识别为 Agent 终端，每个 ACP 对话以 `working` / `blocked` / `done` / `idle` 状态出现在与 CLI Agent 相同的 Needs You / Working / Done / Idle 分组中，并共享标题同步与状态跃迁通知。运行时、`arp.acp.*` 标签与 ACP 视图均来自 Agent Resume Panel（`agentResume.openChatSession`）；未安装时这些终端保持为普通 PTY。
@@ -261,6 +265,8 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 ## 日本語
 
 ### [Unreleased]
+
+### [0.7.2]
 
 #### 追加
 
