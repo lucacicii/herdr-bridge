@@ -10,6 +10,8 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 
 ### [Unreleased]
 
+### [0.7.5]
+
 #### Added
 
 - **Terminal selection handoff**: `Herdr Bridge: Send Terminal Selection to Herdr Terminal...` (native terminal context menu, shown while text is selected) and the XTerm webview right-click menu insert the selected text into another Herdr terminal without submitting it. The source terminal is excluded and the clipboard is restored afterwards.
@@ -167,6 +169,8 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 
 ### [Unreleased]
 
+### [0.7.5]
+
 #### 新增
 
 - **终端选区转投**：`Herdr Bridge: Send Terminal Selection to Herdr Terminal...`（原生终端右键菜单，选中文本时出现）与 XTerm Webview 右键菜单，把选中文本预填到另一个 Herdr 终端而不自动提交；来源终端不会出现在候选中，剪贴板在处理后恢复。
@@ -323,6 +327,8 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 ## 日本語
 
 ### [Unreleased]
+
+### [0.7.5]
 
 #### 追加
 
