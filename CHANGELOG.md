@@ -10,6 +10,8 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 
 ### [Unreleased]
 
+### [0.7.4]
+
 #### Changed
 
 - **One-command releases**: `pnpm run release <version>` bumps the manifest, moves the three `[Unreleased]` CHANGELOG entries under the new version, runs the checks, tags and pushes, then waits for the GitHub Actions release workflow and verifies both registries and the GitHub Release.
@@ -152,6 +154,8 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 
 ### [Unreleased]
 
+### [0.7.4]
+
 #### 变更
 
 - **一键发版**：`pnpm run release <版本号>` 自动修改版本号、把三语 `[Unreleased]` 内容落到新版本标题下、运行检查、打 tag 并推送，随后等待 GitHub Actions 发版流程，并核对两个市场与 GitHub Release。
@@ -293,6 +297,8 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 ## 日本語
 
 ### [Unreleased]
+
+### [0.7.4]
 
 #### 変更
 
