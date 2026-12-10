@@ -50,11 +50,23 @@ jobs:
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
         run: |
-          if [ -n "$OVSX_PAT" ]; then
-            pnpm exec ovsx publish dist/*.vsix --skip-duplicate -p "$OVSX_PAT"
-          else
+          if [ -z "$OVSX_PAT" ]; then
             echo "OVSX_PAT secret not set; skipping Open VSX."
+            exit 0
           fi
+          # A re-run (or a manual publish before this workflow) makes ovsx exit 1 with
+          # "is already published, but <version> isn't active" while the registry catches
+          # up. Treat that specific case as success so the GitHub Release step still runs.
+          if output=$(pnpm exec ovsx publish dist/*.vsix --skip-duplicate -p "$OVSX_PAT" 2>&1); then
+            printf '%s\n' "$output"
+            exit 0
+          fi
+          printf '%s\n' "$output"
+          if printf '%s' "$output" | grep -qi "already published"; then
+            echo "::warning::Open VSX already holds this version and has not activated it yet; continuing."
+            exit 0
+          fi
+          exit 1
 
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
