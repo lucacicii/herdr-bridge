@@ -13,7 +13,7 @@
 
 ## English
 
-**Herdr Core Bridge** connects VS Code (and VS Code-based IDEs like Cursor and Antigravity IDE) directly to **[herdr-core (`hc`)](https://github.com/lucacicii/herdr-bridge)** — giving you a unified sidebar to monitor live AI coding agent sessions (**Claude Code**, **OpenAI Codex CLI**, **Antigravity CLI `agy`**, **OMP**, **Pi**, **OpenCode**, **Cursor CLI**, **Grok**, **Prime**), organize persistent PTYs into **Herdr Spaces**, manage **remote SSH machines**, attach terminals in **VS Code Native** or **XTerm Webview** mode, and send `@path#L` code references straight from the editor.
+**Herdr Core Bridge** connects VS Code (and VS Code-based IDEs like Cursor and Antigravity IDE) directly to **[herdr-core (`hc`)](https://github.com/lucacicii/herdr-bridge)** — giving you a unified sidebar to monitor live AI coding agent sessions (**Claude Code**, **OpenAI Codex CLI**, **Antigravity CLI `agy`**, **OMP**, **Pi**, **OpenCode**, **Cursor CLI**, **Grok**, **Prime**), organize persistent PTYs into **Herdr Spaces**, manage **remote SSH machines**, attach terminals in **VS Code Native** or **XTerm Webview** mode, and send `@path#L` code references straight from the editor. With **[Agent Resume Panel](https://github.com/lucacicii/agent-resume-panel)** installed, ACP conversations hosted by its `arp-acp` chat runtime also join that same live status board, reporting `working` / `blocked` / `done` / `idle` alongside CLI agents.
 
 ### Why Herdr Core Bridge?
 
@@ -94,7 +94,7 @@ Press `F5` in VS Code inside this folder to launch the Extension Development Hos
 
 ## 中文
 
-**Herdr Core Bridge** 在 VS Code（以及 Cursor、Antigravity IDE 等编辑器）中直接连接本地 **`herdr-core`（`hc`）** 守护进程 —— 提供统一侧边栏实时监控 AI Coding Agent 会话状态（支持 **Claude Code**、**Codex**、**Antigravity `agy`**、**OMP**、**Pi**、**OpenCode**、**Cursor CLI**、**Grok**、**Prime**），按 **Herdr Spaces** 分组管理持久化 PTY 终端，支持 **远程 SSH 主机**、**Native 原生终端 / XTerm Webview 双模式附着**，以及从编辑器一键发送 `@path#L` 代码引用。
+**Herdr Core Bridge** 在 VS Code（以及 Cursor、Antigravity IDE 等编辑器）中直接连接本地 **`herdr-core`（`hc`）** 守护进程 —— 提供统一侧边栏实时监控 AI Coding Agent 会话状态（支持 **Claude Code**、**Codex**、**Antigravity `agy`**、**OMP**、**Pi**、**OpenCode**、**Cursor CLI**、**Grok**、**Prime**），按 **Herdr Spaces** 分组管理持久化 PTY 终端，支持 **远程 SSH 主机**、**Native 原生终端 / XTerm Webview 双模式附着**，以及从编辑器一键发送 `@path#L` 代码引用。安装 **[Agent Resume Panel](https://github.com/lucacicii/agent-resume-panel)** 后，由其 `arp-acp` 对话运行时承载的 ACP 会话也会进入同一实时状态看板，与 CLI Agent 一样上报 `working` / `blocked` / `done` / `idle` 状态。
 
 ### 核心特性
 
@@ -155,7 +155,7 @@ pnpm run verify:publish
 
 ## 日本語
 
-**Herdr Core Bridge** は VS Code（Cursor、Antigravity IDE などの VS Code ベース IDE を含む）から **`herdr-core`（`hc`）** デーモンへ直接接続し、AI コーディングエージェントのセッション（**Claude Code**、**Codex**、**Antigravity `agy`**、**OMP**、**Pi**、**OpenCode**、**Cursor CLI**、**Grok**、**Prime**）をリアルタイムに監視する統合サイドバーを提供します。永続 PTY を **Herdr Spaces** ごとに整理し、**リモート SSH マシン**の管理、**Native / XTerm Webview** の二重モード接続、エディタからの `@path#L` 参照送信に対応します。
+**Herdr Core Bridge** は VS Code（Cursor、Antigravity IDE などの VS Code ベース IDE を含む）から **`herdr-core`（`hc`）** デーモンへ直接接続し、AI コーディングエージェントのセッション（**Claude Code**、**Codex**、**Antigravity `agy`**、**OMP**、**Pi**、**OpenCode**、**Cursor CLI**、**Grok**、**Prime**）をリアルタイムに監視する統合サイドバーを提供します。永続 PTY を **Herdr Spaces** ごとに整理し、**リモート SSH マシン**の管理、**Native / XTerm Webview** の二重モード接続、エディタからの `@path#L` 参照送信に対応します。**[Agent Resume Panel](https://github.com/lucacicii/agent-resume-panel)** をインストールすると、その `arp-acp` チャットランタイムがホストする ACP 会話も同じライブ状態ボードに加わり、CLI エージェントと同様に `working` / `blocked` / `done` / `idle` を報告します。
 
 ### 主な機能
 
