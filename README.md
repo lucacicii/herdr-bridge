@@ -25,7 +25,9 @@
 - **Dual Terminal Host Modes**:
   - **Mode A — VS Code Native (`native`)**: Powered by `vscode.Pseudoterminal` with native shortcuts (`Cmd+F`, `Cmd+K`), drag-and-drop panel layout, live tab title updates, and clickable `path:line` links.
   - **Mode B — Embedded XTerm Webview (`webview`)**: Powered by `@xterm/xterm` with exact shared PTY dimension sync (`Fit: On/Off`), real focus tracking, bracketed multi-line paste, file drag-and-drop (`@relative/path`), and `path:line` editor navigation.
-- **One-Click Editor Code References**: Select code in any editor and right-click `Herdr Bridge: Send Reference (@path#L) to Active Terminal` to inject `@relative/path#Lstart-end` with the snippet.
+- **One-Click Code References**: Select code in any editor and right-click `Herdr Bridge: Send Reference (@path#L) to Terminal...` to inject `@relative/path#Lstart-end` with the snippet. The terminal working in the same project is used automatically, ambiguous targets go through a Quick Pick, the chosen terminal is remembered per project, and the text is inserted without pressing Enter.
+- **Terminal Selection Handoff**: Right-click a selection in a VS Code native terminal (`Herdr Bridge: Send Terminal Selection to Herdr Terminal...`) or in the embedded XTerm webview to prefill another Herdr terminal with that text without submitting it; the source terminal is excluded from the targets.
+- **New Agent From Any Context**: Right-click in an editor, a native terminal, or the XTerm webview and pick `Herdr Bridge: New Agent...` to launch Claude Code, Codex, Gemini CLI, OpenCode, OMP, Antigravity, Pi, Prime, or Cursor CLI in a fresh persistent terminal rooted at the current project (or the invoking terminal's cwd).
 
 ### Supported AI Coding Agents
 
@@ -108,7 +110,9 @@ Releases go through `pnpm run release <version>` (or `patch` / `minor` / `major`
 - **双终端宿主模式无缝切换**：
   - **模式 A（`native`）**：基于 VS Code 原生 `Pseudoterminal` —— 原生快捷键（`Cmd+F`、`Cmd+K`）、自由拖拽分屏、标签页标题动态更新、点击 `path:line` 跳转代码。
   - **模式 B（`webview`）**：内嵌 `@xterm/xterm` 面板 —— 精确同步共享 PTY 尺寸（支持 `Fit: On/Off`）、真实焦点上报、多行 Bracketed Paste、拖入文件自动生成 `@relative/path` 与点击 `path:line` 跳转。
-- **编辑器代码引用联动**：在代码编辑区选中内容后右键 `Herdr Bridge: Send Reference (@path#L) to Active Terminal`，直接将 `@relative/path#Lstart-end` 与代码片段发送至当前活跃 Herdr 终端。
+- **代码引用联动**：在代码编辑区选中内容后右键 `Herdr Bridge: Send Reference (@path#L) to Terminal...`，将 `@relative/path#Lstart-end` 与代码片段发送至终端。与编辑器同项目的终端会被自动命中，目标有歧义时弹出选择列表，并按项目记住上次选择；文本只插入、不回车提交。
+- **终端选区转投**：在 VS Code 原生终端中选中文本后右键 `Herdr Bridge: Send Terminal Selection to Herdr Terminal...`，或在内嵌 XTerm Webview 中右键选区，即可把文本预填到另一个 Herdr 终端而不自动提交；来源终端不会出现在候选里。
+- **任意位置新建智能体**：在编辑器、原生终端或 XTerm Webview 中右键 `Herdr Bridge: New Agent...`，选择 Claude Code、Codex、Gemini CLI、OpenCode、OMP、Antigravity、Pi、Prime 或 Cursor CLI，即可以当前项目（或来源终端的工作目录）为根目录启动一个持久化终端。
 
 ### 与 Agent Resume Panel 配合使用
 
@@ -171,7 +175,9 @@ pnpm run release <version>
 - **二重ターミナルホストモード**：
   - **モード A（`native`）**：VS Code ネイティブの `Pseudoterminal` による、ネイティブショートカット（`Cmd+F`、`Cmd+K`）、パネルのドラッグ＆ドロップ分割、タブタイトルの動的更新、クリック可能な `path:line` リンク。
   - **モード B（`webview`）**：`@xterm/xterm` を内蔵した Webview による、共有 PTY サイズの正確な同期（`Fit: On/Off`）、フォーカス追跡、複数行ブラケットペースト、ファイルのドラッグ＆ドロップ（`@relative/path`）、`path:line` へのエディタジャンプ。
-- **エディタからのコード参照**：エディタで範囲を選択し、右クリックから `Herdr Bridge: Send Reference (@path#L) to Active Terminal` を実行すると、`@relative/path#Lstart-end` とスニペットがアクティブな Herdr ターミナルへ送信されます。
+- **コード参照の送信**：エディタで範囲を選択し、右クリックから `Herdr Bridge: Send Reference (@path#L) to Terminal...` を実行すると、`@relative/path#Lstart-end` とスニペットがターミナルへ送信されます。同じプロジェクトのターミナルは自動で選ばれ、候補が複数ある場合のみクイックピックが開き、プロジェクトごとに選択先を記憶します。テキストは挿入されるだけで Enter は送信しません。
+- **ターミナルの選択範囲を転送**：VS Code ネイティブターミナルで範囲選択して `Herdr Bridge: Send Terminal Selection to Herdr Terminal...` を実行するか、内蔵 XTerm Webview で右クリックすると、別の Herdr ターミナルへ選択テキストを入力済みの状態で渡します（送信はしません）。転送元ターミナルは候補から除外されます。
+- **どこからでも新しいエージェント**：エディタ、ネイティブターミナル、XTerm Webview の右クリックから `Herdr Bridge: New Agent...` を選ぶと、Claude Code、Codex、Gemini CLI、OpenCode、OMP、Antigravity、Pi、Prime、Cursor CLI を現在のプロジェクト（または実行元ターミナルの cwd）で新しい永続ターミナルとして起動します。
 
 ### Agent Resume Panel との連携
 

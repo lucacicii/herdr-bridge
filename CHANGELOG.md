@@ -10,6 +10,19 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 
 ### [Unreleased]
 
+#### Added
+
+- **Terminal selection handoff**: `Herdr Bridge: Send Terminal Selection to Herdr Terminal...` (native terminal context menu, shown while text is selected) and the XTerm webview right-click menu insert the selected text into another Herdr terminal without submitting it. The source terminal is excluded and the clipboard is restored afterwards.
+- **New Agent action**: `Herdr Bridge: New Agent...` in the editor, native terminal, and XTerm webview menus starts Claude Code, Codex, Gemini CLI, OpenCode, OMP, Antigravity, Pi, Prime, or Cursor CLI in a new persistent terminal rooted at the current project (or the invoking terminal's cwd).
+
+#### Changed
+
+- **Project-aware reference delivery**: `Herdr Bridge: Send Reference (@path#L) to Terminal...` now targets the terminal working in the editor's project, asks through a Quick Pick only when several match (remembering the choice per project), opens the terminal when needed, and inserts the text without pressing Enter.
+
+#### Fixed
+
+- **Webview terminal prefill**: text sent to an XTerm terminal opened a moment earlier is queued until its PTY stream attaches instead of being dropped.
+
 ### [0.7.4]
 
 #### Changed
@@ -154,6 +167,19 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 
 ### [Unreleased]
 
+#### 新增
+
+- **终端选区转投**：`Herdr Bridge: Send Terminal Selection to Herdr Terminal...`（原生终端右键菜单，选中文本时出现）与 XTerm Webview 右键菜单，把选中文本预填到另一个 Herdr 终端而不自动提交；来源终端不会出现在候选中，剪贴板在处理后恢复。
+- **新建智能体**：编辑器、原生终端与 XTerm Webview 菜单里的 `Herdr Bridge: New Agent...` 会以当前项目（或来源终端的工作目录）为根目录，在新持久化终端中启动 Claude Code、Codex、Gemini CLI、OpenCode、OMP、Antigravity、Pi、Prime 或 Cursor CLI。
+
+#### 变更
+
+- **按项目投递引用**：`Herdr Bridge: Send Reference (@path#L) to Terminal...` 现在优先选择与编辑器同项目的终端，多个候选时才弹出选择列表（并按项目记住上次选择），终端未打开时先打开，文本只插入、不回车。
+
+#### 修复
+
+- **Webview 终端预填**：刚打开、PTY 流尚未就绪的 XTerm 终端不再丢弃收到的文本，而是等流建立后补写。
+
 ### [0.7.4]
 
 #### 变更
@@ -297,6 +323,19 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 ## 日本語
 
 ### [Unreleased]
+
+#### 追加
+
+- **ターミナル選択範囲の転送**：`Herdr Bridge: Send Terminal Selection to Herdr Terminal...`（ネイティブターミナルの右クリックメニュー、テキスト選択時に表示）と XTerm Webview の右クリックメニューから、選択テキストを別の Herdr ターミナルへ送信せずに入力できます。転送元ターミナルは候補から除外され、クリップボードは元に戻ります。
+- **新しいエージェントの起動**：エディタ、ネイティブターミナル、XTerm Webview のメニューにある `Herdr Bridge: New Agent...` で、現在のプロジェクト（または実行元ターミナルの cwd）をルートにした新しい永続ターミナルで Claude Code、Codex、Gemini CLI、OpenCode、OMP、Antigravity、Pi、Prime、Cursor CLI を起動できます。
+
+#### 変更
+
+- **プロジェクト単位の参照送信**：`Herdr Bridge: Send Reference (@path#L) to Terminal...` はエディタと同じプロジェクトのターミナルを優先し、複数該当する場合のみクイックピックを表示してプロジェクトごとに選択先を記憶します。ターミナルが閉じていれば開き、テキストは挿入するだけで Enter は送信しません。
+
+#### 修正
+
+- **Webview ターミナルへの入力**：開いた直後で PTY ストリームが未接続の XTerm ターミナルでも、受け取ったテキストを破棄せず、ストリーム接続後に書き込むようにしました。
 
 ### [0.7.4]
 

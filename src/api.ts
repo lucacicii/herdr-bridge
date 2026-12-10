@@ -36,6 +36,7 @@ export interface HerdrBridgeApi {
     spaceId?: string;
   }): Promise<{ address: string; spaceId?: string }>;
   sendTextToActive(text: string): Promise<boolean>;
+  prefillTerminal(address: string, text: string): Promise<boolean>;
   renameSpace(spaceId: string, name: string): Promise<void>;
   refresh(): Promise<void>;
 }
@@ -96,6 +97,7 @@ export function createHerdrBridgeApi(
       await terminalManager.sendTextToTerminal(firstLive.address, text);
       return true;
     },
+    prefillTerminal: (address, text) => terminalManager.prefillTerminal(address, text),
     renameSpace: async (spaceId, name) => {
       await hub.herdrApp.renameSpace(spaceId, name);
       await hub.refresh();

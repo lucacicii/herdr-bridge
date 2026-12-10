@@ -163,10 +163,41 @@ export const DICTIONARY: Record<string, [zh: string, ja: string]> = {
   'Herdr Bridge: New Terminal': ['Herdr Bridge：新建终端', 'Herdr Bridge：新規ターミナル'],
   'Herdr Bridge: Open Terminal': ['Herdr Bridge：打开终端', 'Herdr Bridge：ターミナルを開く'],
   'Herdr Bridge: New Space': ['Herdr Bridge：新建空间', 'Herdr Bridge：新規スペース'],
-  'Herdr Bridge: Send Reference (@path#L) to Active Terminal': [
-    'Herdr Bridge：发送引用（@path#L）到活动终端',
-    'Herdr Bridge：参照（@path#L）をアクティブなターミナルへ送信',
+  'Herdr Bridge: Send Reference (@path#L) to Terminal...': [
+    'Herdr Bridge：发送引用（@path#L）到终端…',
+    'Herdr Bridge：参照（@path#L）をターミナルへ送信…',
   ],
+  'Herdr Bridge: Send Terminal Selection to Herdr Terminal...': [
+    'Herdr Bridge：发送终端选区到 Herdr 终端…',
+    'Herdr Bridge：ターミナルの選択範囲を Herdr ターミナルへ送信…',
+  ],
+  'Herdr Bridge: New Agent...': ['Herdr Bridge：新建智能体…', 'Herdr Bridge：新しいエージェント…'],
+  'Send the code reference to which terminal?': [
+    '将代码引用发送到哪个终端？',
+    'コード参照をどのターミナルへ送信しますか？',
+  ],
+  'Send the terminal selection to which terminal?': [
+    '将终端选区发送到哪个终端？',
+    'ターミナルの選択範囲をどのターミナルへ送信しますか？',
+  ],
+  'Other live terminals': ['其他活跃终端', 'その他の稼働中ターミナル'],
+  'No other live herdr-core terminal is available.': [
+    '没有其他活跃的 herdr-core 终端。',
+    '他の稼働中の herdr-core ターミナルがありません。',
+  ],
+  'Select text in the terminal first.': [
+    '请先在终端中选择文本。',
+    'まずターミナルでテキストを選択してください。',
+  ],
+  'Terminal {0} is no longer live.': ['终端 {0} 已不再活跃。', 'ターミナル {0} は既に稼働していません。'],
+  'Selection copied to the clipboard. Paste it into the new agent.': [
+    '选区已复制到剪贴板，请粘贴到新会话中。',
+    '選択範囲をクリップボードにコピーしました。新しいセッションに貼り付けてください。',
+  ],
+  'Choose an agent to start': ['选择要启动的智能体', '起動するエージェントを選択'],
+  'Failed to start the agent: {0}': ['启动智能体失败：{0}', 'エージェントの起動に失敗しました：{0}'],
+  'Send Selection to Terminal...': ['发送选区到终端…', '選択範囲をターミナルへ送信…'],
+  'New Agent...': ['新建智能体…', '新しいエージェント…'],
   'Herdr Bridge: Open Settings': ['Herdr Bridge：打开设置', 'Herdr Bridge：設定を開く'],
   'Herdr Bridge: Add Machine': ['Herdr Bridge：添加机器', 'Herdr Bridge：マシンを追加'],
   'Herdr Bridge: Manage Machines': ['Herdr Bridge：管理机器', 'Herdr Bridge：マシンを管理'],

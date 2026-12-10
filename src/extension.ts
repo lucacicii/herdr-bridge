@@ -9,7 +9,9 @@ import {
   syncArpContext,
   unlinkTerminalFromArpSession,
 } from './commands/arpBridge';
-import { sendSelectionToActiveTerminal } from './commands/editorRefs';
+import { sendEditorReferenceToTerminal } from './commands/editorRefs';
+import { startNewAgent } from './commands/newAgent';
+import { sendNativeTerminalSelection, sendTerminalTextSelection } from './commands/terminalSelection';
 import { findHcBinary } from './hc/detector';
 import type { HcTerminal, HerdrSpace } from './hc/types';
 import { isLocalHerdrAcpTerminal } from './hub/acpTerminal';
@@ -88,13 +90,26 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
     getTerminal: (address: string) => hub.client.getTerminal(address).catch(() => undefined),
     refresh: () => hub.refresh(),
   };
+  const terminalLabel = (term: HcTerminal): string =>
+    formatTerminalDisplayName(term, arpResolver.resolveForTerminal(term)?.title);
   const terminalManager = new TerminalManager(
     context.extensionUri,
     hub,
     context.workspaceState,
-    (t) => formatTerminalDisplayName(t, arpResolver.resolveForTerminal(t)?.title),
+    terminalLabel,
     (address, data) => arpResolver.handleTerminalInput(address, data),
-    (address) => arpResolver.clearTerminalInput(address)
+    (address) => arpResolver.clearTerminalInput(address),
+    (terminalId, action, selection) => {
+      if (action === 'newAgent') {
+        void vscode.commands.executeCommand('herdrBridge.newAgent', { terminalId, selection });
+        return;
+      }
+      void sendTerminalTextSelection(hub, terminalManager, context.globalState, {
+        text: selection,
+        sourceTerminalId: terminalId,
+        labelFor: terminalLabel,
+      });
+    }
   );
   let hubInitPromise: Promise<void> | undefined;
   const sidebarProvider = new SidebarWebviewProvider({
@@ -220,7 +235,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
     }
     const picked = await vscode.window.showQuickPick(
       terms.map((t) => ({
-        label: formatTerminalDisplayName(t, arpResolver.resolveForTerminal(t)?.title),
+        label: terminalLabel(t),
         description: `${t.address} · ${t.status ? getEffectiveAgentState(t) : t.state}`,
         detail: t.cwd,
         terminalId: t.address,
@@ -575,8 +590,20 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
       unlinkTerminalFromArpSession(arpLabelTarget, resolveTerminalFromArg(hub, arg), arpResolver)
     ),
 
-    vscode.commands.registerCommand('herdrBridge.sendSelectionToTerminal', () =>
-      sendSelectionToActiveTerminal(hub, terminalManager)
+    vscode.commands.registerCommand('herdrBridge.sendSelectionToTerminal', (arg?: unknown) =>
+      sendEditorReferenceToTerminal(hub, terminalManager, context.globalState, terminalLabel, arg)
+    ),
+    vscode.commands.registerCommand('herdrBridge.sendTerminalSelection', (arg?: unknown) =>
+      sendNativeTerminalSelection(
+        hub,
+        terminalManager,
+        context.globalState,
+        arg,
+        terminalLabel
+      )
+    ),
+    vscode.commands.registerCommand('herdrBridge.newAgent', (arg?: unknown) =>
+      startNewAgent(hub, terminalManager, arg)
     ),
     vscode.commands.registerCommand('herdrBridge.openSettings', () => settingsPanel.open()),
     vscode.commands.registerCommand('herdrBridge.addMachine', () => settingsPanel.open('machines')),

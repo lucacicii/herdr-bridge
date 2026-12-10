@@ -1,8 +1,10 @@
 import * as path from 'node:path';
 import * as vscode from 'vscode';
+import type { HcTerminal } from '../hc/types';
 import type { HerdrHub } from '../hub/herdrHub';
+import { t } from '../i18n';
 import type { TerminalManager } from '../terminal/manager';
-import { formatTerminalDisplayName } from '../terminal/types';
+import { pickTerminalTarget, prefillTerminal } from './selectionTarget';
 
 export function buildEditorReference(editor: vscode.TextEditor): string {
   const uri = editor.document.uri;
@@ -26,38 +28,51 @@ export function buildEditorReference(editor: vscode.TextEditor): string {
   return `@${relPath}#${rangeTag}\n\`\`\`\n${selectedText}\n\`\`\`\n`;
 }
 
-export async function sendSelectionToActiveTerminal(
+function resolveEditor(arg: unknown): vscode.TextEditor | undefined {
+  if (arg && typeof arg === 'object' && 'document' in arg && 'selection' in arg) {
+    return arg as vscode.TextEditor;
+  }
+  const active = vscode.window.activeTextEditor;
+  if (!(arg instanceof vscode.Uri)) {
+    return active;
+  }
+  if (active?.document.uri.toString() === arg.toString()) {
+    return active;
+  }
+  return (
+    vscode.window.visibleTextEditors.find(
+      (editor) => editor.document.uri.toString() === arg.toString()
+    ) ?? active
+  );
+}
+
+/** Inserts the `@rel#L` reference into the project's terminal without submitting it. */
+export async function sendEditorReferenceToTerminal(
   hub: HerdrHub,
-  terminalManager: TerminalManager
+  terminalManager: TerminalManager,
+  globalState?: vscode.Memento,
+  labelFor?: (term: HcTerminal) => string,
+  arg?: unknown
 ): Promise<void> {
-  const editor = vscode.window.activeTextEditor;
+  const editor = resolveEditor(arg);
   if (!editor) {
-    void vscode.window.showInformationMessage('Open a file in the editor first.');
+    void vscode.window.showInformationMessage(t('Open a file in the editor first.'));
     return;
   }
 
-  let targetId = terminalManager.getActiveTerminalId();
-  if (!targetId) {
-    const terms = hub.getTerminals().filter((t) => t.state === 'live');
-    if (terms.length === 0) {
-      void vscode.window.showInformationMessage('No live herdr-core terminals found.');
-      return;
-    }
-    const picked = await vscode.window.showQuickPick(
-      terms.map((t) => ({
-        label: formatTerminalDisplayName(t),
-        description: t.cwd,
-        terminalId: t.address,
-      })),
-      { placeHolder: 'Select a Herdr terminal to send the code reference to' }
-    );
-    if (!picked) {
-      return;
-    }
-    targetId = picked.terminalId;
-    await terminalManager.openTerminal(targetId);
+  const folder = vscode.workspace.getWorkspaceFolder(editor.document.uri);
+  const projectFolder = folder?.uri.scheme === 'file' ? folder.uri.fsPath : undefined;
+  const target = await pickTerminalTarget({
+    hub,
+    globalState,
+    projectFolder,
+    autoPickSingleProjectMatch: true,
+    labelFor,
+    placeHolder: t('Send the code reference to which terminal?'),
+  });
+  if (!target) {
+    return;
   }
 
-  const ref = buildEditorReference(editor);
-  await terminalManager.sendTextToTerminal(targetId, ref);
+  await prefillTerminal(terminalManager, target.address, buildEditorReference(editor));
 }

@@ -3,6 +3,7 @@ import { TextDecoder } from 'node:util';
 import * as vscode from 'vscode';
 import type { HcAttachStream, HcClient } from '../hc/client';
 import type { HcTerminal } from '../hc/types';
+import { t } from '../i18n';
 import { formatUriAsReference, openResolvedFile } from './linkResolver';
 import { formatTerminalDisplayName, type HerdrTerminalHandle } from './types';
 
@@ -15,7 +16,8 @@ type WebviewInboundMessage =
   | { type: 'interrupt' }
   | { type: 'openLink'; filePath: string; line: number; column: number }
   | { type: 'dropUris'; uriList: string }
-  | { type: 'switchMode' };
+  | { type: 'switchMode' }
+  | { type: 'menuAction'; action: 'sendSelection' | 'newAgent'; selection: string };
 
 export class WebviewTerminalHandle implements HerdrTerminalHandle {
   readonly mode = 'webview' as const;
@@ -41,7 +43,12 @@ export class WebviewTerminalHandle implements HerdrTerminalHandle {
     private readonly onBecameActive: (terminalId: string) => void,
     existingPanel?: vscode.WebviewPanel,
     initialDisplayName?: string,
-    private readonly onUserInput?: (terminalId: string, data: string) => void
+    private readonly onUserInput?: (terminalId: string, data: string) => void,
+    private readonly onMenuAction?: (
+      terminalId: string,
+      action: 'sendSelection' | 'newAgent',
+      selection: string
+    ) => void
   ) {
     this.terminalId = termInfo.address;
     this.currentDisplayName = initialDisplayName || formatTerminalDisplayName(termInfo);
@@ -160,6 +167,9 @@ export class WebviewTerminalHandle implements HerdrTerminalHandle {
       case 'switchMode':
         this.onSwitchToNative(this.terminalId);
         break;
+      case 'menuAction':
+        this.onMenuAction?.(this.terminalId, msg.action, msg.selection);
+        break;
     }
   }
 
@@ -275,14 +285,13 @@ export class WebviewTerminalHandle implements HerdrTerminalHandle {
   }
 
   sendText(text: string, bracketed = true): void {
+    const payload = bracketed && text.includes('\n') ? `\x1b[200~${text}\x1b[201~` : text;
     if (!this.stream) {
+      // The panel can be opened right before its stream attaches; replay once it does.
+      this.pendingInput.push(payload);
       return;
     }
-    if (bracketed && text.includes('\n')) {
-      this.stream.writeData(`\x1b[200~${text}\x1b[201~`);
-    } else {
-      this.stream.writeData(text);
-    }
+    this.stream.writeData(payload);
   }
 
   onDidDispose(listener: () => void): vscode.Disposable {
@@ -415,6 +424,36 @@ export class WebviewTerminalHandle implements HerdrTerminalHandle {
       padding: 6px 8px;
       overflow: hidden;
     }
+    .ctx-menu {
+      position: fixed;
+      display: flex;
+      flex-direction: column;
+      min-width: 190px;
+      padding: 4px;
+      border: 1px solid var(--vscode-menu-border, var(--vscode-panel-border, rgba(128,128,128,0.35)));
+      border-radius: 4px;
+      background: var(--vscode-menu-background, var(--vscode-editorWidget-background, #252526));
+      color: var(--vscode-menu-foreground, var(--vscode-foreground, #ccc));
+      box-shadow: 0 2px 8px var(--vscode-widget-shadow, rgba(0,0,0,0.36));
+      z-index: 20;
+    }
+    .ctx-menu[hidden] {
+      display: none;
+    }
+    .ctx-menu button {
+      border: none;
+      border-radius: 3px;
+      background: transparent;
+      color: inherit;
+      padding: 4px 10px;
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .ctx-menu button:hover {
+      background: var(--vscode-menu-selectionBackground, var(--vscode-list-hoverBackground, rgba(128,128,128,0.3)));
+      color: var(--vscode-menu-selectionForeground, inherit);
+    }
   </style>
 </head>
 <body data-terminal-id="${this.escapeHtml(this.terminalId)}">
@@ -432,6 +471,10 @@ export class WebviewTerminalHandle implements HerdrTerminalHandle {
       </div>
     </div>
     <div id="terminal-container"></div>
+  </div>
+  <div id="ctx-menu" class="ctx-menu" role="menu" hidden>
+    <button id="ctx-send" role="menuitem">${this.escapeHtml(t('Send Selection to Terminal...'))}</button>
+    <button id="ctx-agent" role="menuitem">${this.escapeHtml(t('New Agent...'))}</button>
   </div>
   <script nonce="${nonce}" src="${scriptUri}"></script>
 </body>

@@ -354,6 +354,14 @@
         "title": "%herdrBridge.command.sendSelectionToTerminal%"
       },
       {
+        "command": "herdrBridge.sendTerminalSelection",
+        "title": "%herdrBridge.command.sendTerminalSelection%"
+      },
+      {
+        "command": "herdrBridge.newAgent",
+        "title": "%herdrBridge.command.newAgent%"
+      },
+      {
         "command": "herdrBridge.openSettings",
         "title": "%herdrBridge.command.openSettings%",
         "icon": "$(settings-gear)"
@@ -388,6 +396,21 @@
       "editor/context": [
         {
           "command": "herdrBridge.sendSelectionToTerminal",
+          "group": "navigation@99"
+        },
+        {
+          "command": "herdrBridge.newAgent",
+          "group": "navigation@99"
+        }
+      ],
+      "terminal/context": [
+        {
+          "command": "herdrBridge.sendTerminalSelection",
+          "when": "terminalTextSelected",
+          "group": "navigation@99"
+        },
+        {
+          "command": "herdrBridge.newAgent",
           "group": "navigation@99"
         }
       ]

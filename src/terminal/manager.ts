@@ -25,7 +25,12 @@ export class TerminalManager implements vscode.Disposable {
     private readonly workspaceState?: vscode.Memento,
     private readonly resolveDisplayName?: (term: HcTerminal) => string,
     private readonly onUserInput?: (terminalId: string, data: string) => void,
-    private readonly onTerminalClosed?: (terminalId: string) => void
+    private readonly onTerminalClosed?: (terminalId: string) => void,
+    private readonly onWebviewMenuAction?: (
+      terminalId: string,
+      action: 'sendSelection' | 'newAgent',
+      selection: string
+    ) => void
   ) {
     this.disposables.push(registerNativeTerminalLinkProvider(this.nativeRegistry));
 
@@ -157,7 +162,8 @@ export class TerminalManager implements vscode.Disposable {
         (id, data) => {
           void this.hub.markTerminalSeen(id);
           this.onUserInput?.(id, data);
-        }
+        },
+        this.onWebviewMenuAction
       );
     } else {
       handle = new NativeTerminalHandle(
@@ -229,7 +235,8 @@ export class TerminalManager implements vscode.Disposable {
       (id, data) => {
         void this.hub.markTerminalSeen(id);
         this.onUserInput?.(id, data);
-      }
+      },
+      this.onWebviewMenuAction
     );
 
     this.handles.set(terminalId, handle);
@@ -284,6 +291,32 @@ export class TerminalManager implements vscode.Disposable {
       return;
     }
     await this.hub.client.sendText(terminalId, text);
+  }
+
+  /** Herdr terminal id behind a VS Code terminal, when it is one of ours. */
+  getHerdrTerminalId(terminal: vscode.Terminal | undefined): string | undefined {
+    return terminal ? this.nativeRegistry.get(terminal)?.terminalId : undefined;
+  }
+
+  /**
+   * Inserts text into a terminal without submitting it, opening the terminal first
+   * (preserving focus) when it is not already hosted in this window.
+   */
+  async prefillTerminal(terminalId: string, text: string): Promise<boolean> {
+    if (!text) {
+      return false;
+    }
+    let handle = this.handles.get(terminalId);
+    if (!handle) {
+      const termInfo = this.hub.getTerminalById(terminalId);
+      if (!termInfo || termInfo.state !== 'live') {
+        return false;
+      }
+      handle = await this.openTerminal(terminalId, undefined, { preserveFocus: true });
+    }
+    handle.reveal(true);
+    handle.sendText(text, true);
+    return true;
   }
 
   closeTerminal(terminalId: string): void {

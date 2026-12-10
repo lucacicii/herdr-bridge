@@ -21,6 +21,9 @@ const dimsEl = document.getElementById('term-dims')!;
 const fitBtn = document.getElementById('btn-fit') as HTMLButtonElement;
 const ctrlCBtn = document.getElementById('btn-ctrlc') as HTMLButtonElement;
 const nativeBtn = document.getElementById('btn-native') as HTMLButtonElement;
+const menuEl = document.getElementById('ctx-menu') as HTMLDivElement;
+const ctxSendBtn = document.getElementById('ctx-send') as HTMLButtonElement;
+const ctxAgentBtn = document.getElementById('ctx-agent') as HTMLButtonElement;
 
 function cssVar(name: string, fallback: string): string {
   const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -169,6 +172,57 @@ ctrlCBtn.addEventListener('click', () => {
 
 nativeBtn.addEventListener('click', () => {
   vscode.postMessage({ type: 'switchMode' });
+});
+
+function hideContextMenu(): void {
+  menuEl.hidden = true;
+}
+
+container.addEventListener('contextmenu', (event) => {
+  if (!term.hasSelection()) {
+    hideContextMenu();
+    return;
+  }
+  event.preventDefault();
+  menuEl.hidden = false;
+  const rect = menuEl.getBoundingClientRect();
+  const x = Math.max(4, Math.min(event.clientX, window.innerWidth - rect.width - 4));
+  const y = Math.max(4, Math.min(event.clientY, window.innerHeight - rect.height - 4));
+  menuEl.style.left = `${x}px`;
+  menuEl.style.top = `${y}px`;
+});
+
+window.addEventListener(
+  'mousedown',
+  (event) => {
+    if (!menuEl.hidden && !menuEl.contains(event.target as Node)) {
+      hideContextMenu();
+    }
+  },
+  true
+);
+
+window.addEventListener('blur', hideContextMenu);
+window.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    hideContextMenu();
+  }
+});
+
+ctxSendBtn.addEventListener('click', () => {
+  const selection = term.getSelection();
+  hideContextMenu();
+  if (selection) {
+    vscode.postMessage({ type: 'menuAction', action: 'sendSelection', selection });
+  }
+  term.focus();
+});
+
+ctxAgentBtn.addEventListener('click', () => {
+  const selection = term.getSelection();
+  hideContextMenu();
+  vscode.postMessage({ type: 'menuAction', action: 'newAgent', selection });
+  term.focus();
 });
 
 const resizeObserver = new ResizeObserver(() => {
