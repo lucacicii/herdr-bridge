@@ -2,6 +2,7 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import type { AgentState, HcTerminal } from '../hc/types';
 import { extractHerdrAcpTerminalMeta } from './acpTerminal';
+import { t } from '../i18n';
 import { getEffectiveAgentState } from './sessionState';
 
 export { getEffectiveAgentState, getSeenTurnToWrite, HERDR_SEEN_LABEL, parseSeenTurn } from './sessionState';
@@ -159,18 +160,18 @@ export function formatRelativeTime(ms?: number): string {
   }
   const diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
   if (diffSec < 45) {
-    return 'just now';
+    return t('just now');
   }
   const mins = Math.floor(diffSec / 60);
   if (mins < 60) {
-    return `${mins}m ago`;
+    return t('{0}m ago', mins);
   }
   const hours = Math.floor(mins / 60);
   if (hours < 24) {
-    return `${hours}h ago`;
+    return t('{0}h ago', hours);
   }
   const days = Math.floor(hours / 24);
-  return `${days}d ago`;
+  return t('{0}d ago', days);
 }
 
 export type NotificationLevel = 'all' | 'attentionOnly' | 'off';

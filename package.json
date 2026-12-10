@@ -2,7 +2,7 @@
   "name": "herdr-core-bridge",
   "displayName": "Herdr Core Bridge",
   "description": "Manage live AI coding agent terminals (Claude Code, Codex, Antigravity, OMP, Pi, OpenCode, Cursor, Grok) in VS Code via herdr-core (hc) — Spaces, session status monitor, dynamic session title sync, Native & xterm.js PTY attach, remote SSH machines, and @path#L references.",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "publisher": "lucacicii",
   "icon": "resources/icon.png",
   "license": "MIT",
@@ -67,7 +67,7 @@
     "watch": "node esbuild.mjs --watch",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.webview.json --noEmit",
     "notes": "node scripts/release-notes.mjs",
-    "test": "node scripts/config-contract.test.mjs && node scripts/changelog-contract.test.mjs && node scripts/sidebar-menu-and-settings.test.mjs && node scripts/machines.test.mjs && node scripts/dynamic-session.test.mjs",
+    "test": "node scripts/config-contract.test.mjs && node scripts/changelog-contract.test.mjs && node scripts/i18n-contract.test.mjs && node scripts/sidebar-menu-and-settings.test.mjs && node scripts/machines.test.mjs && node scripts/dynamic-session.test.mjs",
     "smoke:hc": "node scripts/smoke-hc.mjs",
     "package": "pnpm run build && node scripts/package-vsix.mjs",
     "install:local": "pnpm run typecheck && pnpm run package && node scripts/install-local.mjs --editors=code --require-all",
@@ -83,7 +83,7 @@
       "activitybar": [
         {
           "id": "herdr-bridge",
-          "title": "Herdr Bridge",
+          "title": "%herdrBridge.activityContainer.title%",
           "icon": "resources/activity-icon.svg"
         }
       ]
@@ -92,19 +92,19 @@
       "herdr-bridge": [
         {
           "id": "herdrBridge.panel",
-          "name": "Herdr Bridge",
+          "name": "%herdrBridge.view.panel.name%",
           "type": "webview",
           "icon": "resources/activity-icon.svg"
         }
       ]
     },
     "configuration": {
-      "title": "Herdr Bridge",
+      "title": "%herdrBridge.configuration.title%",
       "properties": {
         "herdrBridge.socketPath": {
           "type": "string",
           "default": "",
-          "description": "Custom path to herdr-core (hc) Unix socket. Leave empty to use HC_SOCKET or ~/.local/state/herdr-core/default/default.sock."
+          "description": "%herdrBridge.config.socketPath%"
         },
         "herdrBridge.terminalMode": {
           "type": "string",
@@ -113,23 +113,23 @@
             "webview"
           ],
           "enumDescriptions": [
-            "Mode A: VS Code Native Pseudoterminal (best shortcut & layout integration)",
-            "Mode B: Embedded xterm.js Webview (exact shared PTY dimensions, focus tracking & drag-drop @path)"
+            "%herdrBridge.config.terminalMode.enum.0%",
+            "%herdrBridge.config.terminalMode.enum.1%"
           ],
           "default": "native",
-          "description": "Default terminal host mode when opening a Herdr terminal."
+          "description": "%herdrBridge.config.terminalMode%"
         },
         "herdrBridge.autoStartDaemon": {
           "type": "boolean",
           "default": true,
-          "description": "Automatically start the local hc daemon if hc is installed and the default socket is not running."
+          "description": "%herdrBridge.config.autoStartDaemon%"
         },
         "herdrBridge.historyLines": {
           "type": "number",
           "default": 1000,
           "minimum": 0,
           "maximum": 50000,
-          "description": "Number of scrollback history lines requested when attaching to a Herdr terminal."
+          "description": "%herdrBridge.config.historyLines%"
         },
         "herdrBridge.notifications": {
           "type": "string",
@@ -139,12 +139,12 @@
             "off"
           ],
           "enumDescriptions": [
-            "Notify on blocked/error and when a working session finishes",
-            "Notify only when a session needs your attention (blocked or error)",
-            "Disable session status notifications"
+            "%herdrBridge.config.notifications.enum.0%",
+            "%herdrBridge.config.notifications.enum.1%",
+            "%herdrBridge.config.notifications.enum.2%"
           ],
           "default": "all",
-          "description": "Notification level for Herdr agent session state transitions."
+          "description": "%herdrBridge.config.notifications%"
         },
         "herdrBridge.terminalMenu.mainActions": {
           "type": "array",
@@ -170,7 +170,7 @@
             "interruptTerminal",
             "killTerminal"
           ],
-          "description": "Terminal context menu and hover row actions shown outside Show More. Array order is the preferred sequence."
+          "description": "%herdrBridge.config.terminalMenu.mainActions%"
         },
         "herdrBridge.terminalMenu.itemOrder": {
           "type": "array",
@@ -201,7 +201,7 @@
             "linkToArpSession",
             "unlinkFromArpSession"
           ],
-          "description": "Preferred display order for all configurable terminal context menu actions."
+          "description": "%herdrBridge.config.terminalMenu.itemOrder%"
         },
         "herdrBridge.spaceMenu.mainActions": {
           "type": "array",
@@ -217,7 +217,7 @@
             "newTerminalInSpace",
             "openSpaceFolder"
           ],
-          "description": "Space context menu and hover row actions shown outside Show More. Array order is the preferred sequence."
+          "description": "%herdrBridge.config.spaceMenu.mainActions%"
         },
         "herdrBridge.spaceMenu.itemOrder": {
           "type": "array",
@@ -234,142 +234,142 @@
             "openSpaceFolder",
             "renameSpace"
           ],
-          "description": "Preferred display order for all configurable space context menu actions."
+          "description": "%herdrBridge.config.spaceMenu.itemOrder%"
         }
       }
     },
     "commands": [
       {
         "command": "herdrBridge.refresh",
-        "title": "Herdr Bridge: Refresh",
+        "title": "%herdrBridge.command.refresh%",
         "icon": "$(refresh)"
       },
       {
         "command": "herdrBridge.startDaemon",
-        "title": "Herdr Bridge: Start herdr-core Daemon",
+        "title": "%herdrBridge.command.startDaemon%",
         "icon": "$(play)"
       },
       {
         "command": "herdrBridge.installCore",
-        "title": "Herdr Bridge: Install herdr-core (hc)",
+        "title": "%herdrBridge.command.installCore%",
         "icon": "$(cloud-download)"
       },
       {
         "command": "herdrBridge.switchMode",
-        "title": "Herdr Bridge: Switch Terminal Mode (Native / XTerm Webview)",
+        "title": "%herdrBridge.command.switchMode%",
         "icon": "$(arrow-swap)"
       },
       {
         "command": "herdrBridge.newTerminal",
-        "title": "Herdr Bridge: New Terminal",
+        "title": "%herdrBridge.command.newTerminal%",
         "icon": "$(add)"
       },
       {
         "command": "herdrBridge.openTerminal",
-        "title": "Herdr Bridge: Open Terminal"
+        "title": "%herdrBridge.command.openTerminal%"
       },
       {
         "command": "herdrBridge.openTerminalNative",
-        "title": "Open in Native Terminal (Mode A)",
+        "title": "%herdrBridge.command.openTerminalNative%",
         "icon": "$(terminal)"
       },
       {
         "command": "herdrBridge.openTerminalWebview",
-        "title": "Open in XTerm Webview (Mode B)",
+        "title": "%herdrBridge.command.openTerminalWebview%",
         "icon": "$(window)"
       },
       {
         "command": "herdrBridge.interruptTerminal",
-        "title": "Interrupt (Ctrl+C)",
+        "title": "%herdrBridge.command.interruptTerminal%",
         "icon": "$(debug-pause)"
       },
       {
         "command": "herdrBridge.killTerminal",
-        "title": "Kill Terminal",
+        "title": "%herdrBridge.command.killTerminal%",
         "icon": "$(trash)"
       },
       {
         "command": "herdrBridge.newSpace",
-        "title": "Herdr Bridge: New Space",
+        "title": "%herdrBridge.command.newSpace%",
         "icon": "$(new-folder)"
       },
       {
         "command": "herdrBridge.newTerminalInSpace",
-        "title": "New Terminal in Space",
+        "title": "%herdrBridge.command.newTerminalInSpace%",
         "icon": "$(add)"
       },
       {
         "command": "herdrBridge.renameSpace",
-        "title": "Rename Space",
+        "title": "%herdrBridge.command.renameSpace%",
         "icon": "$(edit)"
       },
       {
         "command": "herdrBridge.openSpaceFolder",
-        "title": "Open Space Folder in New Window",
+        "title": "%herdrBridge.command.openSpaceFolder%",
         "icon": "$(folder-opened)"
       },
       {
         "command": "herdrBridge.adoptTerminalToSpace",
-        "title": "Adopt into Space...",
+        "title": "%herdrBridge.command.adoptTerminalToSpace%",
         "icon": "$(move)"
       },
       {
         "command": "herdrBridge.previewInArp",
-        "title": "Preview Transcript in Agent Resume",
+        "title": "%herdrBridge.command.previewInArp%",
         "icon": "$(preview)"
       },
       {
         "command": "herdrBridge.openNoteInArp",
-        "title": "Open Session Note in Agent Resume",
+        "title": "%herdrBridge.command.openNoteInArp%",
         "icon": "$(note)"
       },
       {
         "command": "herdrBridge.setGtdInArp",
-        "title": "Set GTD Status in Agent Resume",
+        "title": "%herdrBridge.command.setGtdInArp%",
         "icon": "$(checklist)"
       },
       {
         "command": "herdrBridge.linkToArpSession",
-        "title": "Link Terminal to Agent Resume Session...",
+        "title": "%herdrBridge.command.linkToArpSession%",
         "icon": "$(link)"
       },
       {
         "command": "herdrBridge.unlinkFromArpSession",
-        "title": "Unlink Terminal from Agent Resume Session",
+        "title": "%herdrBridge.command.unlinkFromArpSession%",
         "icon": "$(debug-disconnect)"
       },
       {
         "command": "herdrBridge.sendSelectionToTerminal",
-        "title": "Herdr Bridge: Send Reference (@path#L) to Active Terminal"
+        "title": "%herdrBridge.command.sendSelectionToTerminal%"
       },
       {
         "command": "herdrBridge.openSettings",
-        "title": "Herdr Bridge: Open Settings",
+        "title": "%herdrBridge.command.openSettings%",
         "icon": "$(settings-gear)"
       },
       {
         "command": "herdrBridge.addMachine",
-        "title": "Herdr Bridge: Add Machine",
+        "title": "%herdrBridge.command.addMachine%",
         "icon": "$(server)"
       },
       {
         "command": "herdrBridge.manageMachines",
-        "title": "Herdr Bridge: Manage Machines",
+        "title": "%herdrBridge.command.manageMachines%",
         "icon": "$(server-environment)"
       },
       {
         "command": "herdrBridge.newTerminalOnMachine",
-        "title": "Herdr Bridge: New Terminal on Machine",
+        "title": "%herdrBridge.command.newTerminalOnMachine%",
         "icon": "$(terminal)"
       },
       {
         "command": "herdrBridge.configureTerminalMenu",
-        "title": "Customize Terminal Menu",
+        "title": "%herdrBridge.command.configureTerminalMenu%",
         "icon": "$(settings-gear)"
       },
       {
         "command": "herdrBridge.configureSpaceMenu",
-        "title": "Customize Space Menu",
+        "title": "%herdrBridge.command.configureSpaceMenu%",
         "icon": "$(settings-gear)"
       }
     ],

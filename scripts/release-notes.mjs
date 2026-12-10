@@ -30,10 +30,10 @@ const outPath = options.out;
 const compareFrom = options['compare-from'];
 const version = (positionals[0] ?? pkg.version).replace(/^v/, '');
 
-const LANG_HEADINGS = { en: 'English', zh: '简体中文' };
+const LANG_HEADINGS = { en: 'English', zh: '简体中文', ja: '日本語' };
 const heading = LANG_HEADINGS[lang];
 if (!heading) {
-  throw new Error(`Unknown --lang=${lang}. Expected en or zh.`);
+  throw new Error(`Unknown --lang=${lang}. Expected en, zh, or ja.`);
 }
 
 const sectionStart = changelog.indexOf(`\n## ${heading}\n`);

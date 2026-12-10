@@ -1,6 +1,33 @@
 (function () {
   const vscode = acquireVsCodeApi();
 
+  const i18nBridge = window.__HERDR_I18N__ || { locale: 'en', messages: {} };
+  function t(template, ...args) {
+    const translated = i18nBridge.messages[template] || template;
+    if (args.length === 0) {
+      return translated;
+    }
+    return translated.replace(/\{(\d+)\}/g, (match, index) => {
+      const value = args[Number(index)];
+      return value === undefined || value === null ? match : String(value);
+    });
+  }
+  function applyStaticI18n() {
+    if (typeof document.querySelectorAll !== 'function') {
+      return;
+    }
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      el.textContent = t(el.getAttribute('data-i18n'));
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+      el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria')));
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+      el.setAttribute('title', t(el.getAttribute('data-i18n-title')));
+    });
+  }
+  applyStaticI18n();
+
   const tabBarEl = document.getElementById('tab-bar');
   const toolbarEl = document.getElementById('toolbar-row');
   const treeRootEl = document.getElementById('tree-root');
@@ -234,7 +261,7 @@
 
       const labelEl = document.createElement('span');
       labelEl.className = 'menu-item-label';
-      labelEl.textContent = entry.label;
+      labelEl.textContent = t(entry.label);
       btn.appendChild(labelEl);
 
       if (entry.children && entry.children.length > 0 && contextSubmenuEl) {
@@ -333,10 +360,10 @@
     const sessionCount = summary.needsYou > 0 ? summary.needsYou : summary.working > 0 ? summary.working : summary.total;
 
     const tabs = [
-      { id: 'spaces', label: 'Spaces & Terminals', badge: 0, attention: false },
+      { id: 'spaces', label: t('Spaces & Terminals'), badge: 0, attention: false },
       {
         id: 'sessions',
-        label: 'Sessions',
+        label: t('Sessions'),
         badge: sessionCount,
         attention: summary.needsYou > 0,
       },
@@ -382,13 +409,13 @@
 
     if (appState.activeTab === 'spaces') {
       leftGroup.appendChild(
-        createIconBtn('newFolder', 'New Space', () => {
+        createIconBtn('newFolder', t('New Space'), () => {
           vscode.postMessage({ type: 'toolbarAction', action: 'newSpace' });
         })
       );
     }
     leftGroup.appendChild(
-      createIconBtn('plus', 'New Terminal', () => {
+      createIconBtn('plus', t('New Terminal'), () => {
         vscode.postMessage({ type: 'toolbarAction', action: 'newTerminal' });
       })
     );
@@ -397,12 +424,15 @@
     const modeBtn = document.createElement('button');
     modeBtn.type = 'button';
     modeBtn.className = 'mode-pill-btn';
-    modeBtn.setAttribute('aria-label', 'Switch Default Terminal Mode');
+    modeBtn.setAttribute('aria-label', t('Switch Default Terminal Mode'));
     modeBtn.appendChild(svgIcon('swap'));
     const modeSpan = document.createElement('span');
     modeSpan.textContent = modeText;
     modeBtn.appendChild(modeSpan);
-    const modeTitle = `Default Mode: ${appState.connection?.modeLabel || modeText} (click to switch)`;
+    const modeTitle = t(
+      'Default Mode: {0} (click to switch)',
+      appState.connection?.modeLabel || modeText
+    );
     modeBtn.addEventListener('mouseenter', () => scheduleTooltipFor(modeBtn, modeTitle));
     modeBtn.addEventListener('mouseleave', hideTooltip);
     modeBtn.addEventListener('click', (e) => {
@@ -413,17 +443,17 @@
     rightGroup.appendChild(modeBtn);
 
     rightGroup.appendChild(
-      createIconBtn('collapseAll', 'Collapse All', () => {
+      createIconBtn('collapseAll', t('Collapse All'), () => {
         vscode.postMessage({ type: 'collapseAll' });
       })
     );
     rightGroup.appendChild(
-      createIconBtn('refresh', 'Refresh', () => {
+      createIconBtn('refresh', t('Refresh'), () => {
         vscode.postMessage({ type: 'toolbarAction', action: 'refresh' });
       })
     );
     rightGroup.appendChild(
-      createIconBtn('settings', 'Extension Settings', () => {
+      createIconBtn('settings', t('Extension Settings'), () => {
         vscode.postMessage({ type: 'toolbarAction', action: 'openSettings' });
       })
     );
@@ -496,7 +526,7 @@
     return {
       id: action,
       icon: iconNameForSpaceAction(action),
-      label: labels[action] || action,
+      label: t(labels[action] || action),
       onSelect: () =>
         vscode.postMessage({
           type: 'spaceAction',
@@ -537,7 +567,7 @@
       items.push({
         id: 'spaceMore',
         icon: 'more',
-        label: 'Show More',
+        label: t('Show More'),
         children: moreItems,
       });
     }
@@ -548,7 +578,7 @@
     items.push({
       id: 'configureSpaceMenu',
       icon: 'settings',
-      label: 'Customize Space Menu',
+      label: t('Customize Space Menu'),
       onSelect: () =>
         vscode.postMessage({
           type: 'spaceAction',
@@ -606,7 +636,7 @@
     return {
       id: action,
       icon: iconNameForTerminalAction(action),
-      label: labels[action] || action,
+      label: t(labels[action] || action),
       onSelect: () =>
         vscode.postMessage({
           type: 'terminalAction',
@@ -647,7 +677,7 @@
       items.push({
         id: 'terminalMore',
         icon: 'more',
-        label: 'Show More',
+        label: t('Show More'),
         children: moreItems,
       });
     }
@@ -658,7 +688,7 @@
     items.push({
       id: 'configureTerminalMenu',
       icon: 'settings',
-      label: 'Customize Terminal Menu',
+      label: t('Customize Terminal Menu'),
       onSelect: () =>
         vscode.postMessage({
           type: 'terminalAction',
@@ -729,7 +759,7 @@
     actionsWrap.appendChild(
       createIconBtn(
         'more',
-        'More actions',
+        t('More actions'),
         (_e, btn) => showContextMenuFromButton(buildTerminalMenuItems(term), btn, row),
         'row-action-btn'
       )
@@ -820,7 +850,7 @@
     actionsWrap.appendChild(
       createIconBtn(
         'more',
-        'More actions',
+        t('More actions'),
         (_e, btn) => showContextMenuFromButton(buildSpaceMenuItems(space), btn, row),
         'row-action-btn'
       )
@@ -854,14 +884,14 @@
     const text = document.createElement('span');
     text.className = 'warning-banner-text';
     text.textContent = conn.hcCli.installed
-      ? 'herdr-core daemon is not running.'
-      : 'herdr-core (hc) CLI was not found.';
+      ? t('herdr-core daemon is not running.')
+      : t('herdr-core (hc) CLI was not found.');
     banner.appendChild(text);
 
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'banner-action-btn';
-    btn.textContent = conn.hcCli.installed ? 'Start Daemon' : 'Install hc';
+    btn.textContent = conn.hcCli.installed ? t('Start Daemon') : t('Install hc');
     btn.addEventListener('click', () => {
       vscode.postMessage({
         type: 'connectionAction',
@@ -891,7 +921,7 @@
     const items = [];
     if (machine.state === 'connected') {
       items.push({
-        label: `New Terminal on ${machine.name}`,
+        label: t('New Terminal on {0}', machine.name),
         icon: 'plus',
         onSelect: () =>
           vscode.postMessage({
@@ -902,7 +932,7 @@
       });
     } else if (machine.state === 'needs_login') {
       items.push({
-        label: `Login in Terminal (${machine.name})`,
+        label: t('Login in Terminal ({0})', machine.name),
         icon: 'terminal',
         onSelect: () =>
           vscode.postMessage({
@@ -912,7 +942,7 @@
           }),
       });
       items.push({
-        label: 'Reconnect',
+        label: t('Reconnect'),
         icon: 'refresh',
         onSelect: () =>
           vscode.postMessage({
@@ -923,7 +953,7 @@
       });
     } else {
       items.push({
-        label: 'Reconnect',
+        label: t('Reconnect'),
         icon: 'refresh',
         onSelect: () =>
           vscode.postMessage({
@@ -933,7 +963,7 @@
           }),
       });
       items.push({
-        label: `New Terminal on ${machine.name}`,
+        label: t('New Terminal on {0}', machine.name),
         icon: 'plus',
         onSelect: () =>
           vscode.postMessage({
@@ -945,7 +975,7 @@
     }
     items.push({ separator: true });
     items.push({
-      label: 'Manage Machines…',
+      label: t('Manage Machines…'),
       icon: 'settings',
       onSelect: () =>
         vscode.postMessage({
@@ -981,7 +1011,7 @@
     if (machine.state && machine.state !== 'connected') {
       const desc = document.createElement('span');
       desc.className = 'row-desc';
-      desc.textContent = machine.state.replace(/_/g, ' ');
+      desc.textContent = t(machine.state);
       main.appendChild(desc);
     }
     row.appendChild(main);
@@ -1013,7 +1043,7 @@
       actionsWrap.appendChild(
         createIconBtn(
           'terminal',
-          `Login in Terminal (${machine.name})`,
+          t('Login in Terminal ({0})', machine.name),
           () =>
             vscode.postMessage({
               type: 'machineAction',
@@ -1027,7 +1057,7 @@
       actionsWrap.appendChild(
         createIconBtn(
           'refresh',
-          `Reconnect ${machine.name}`,
+          t('Reconnect {0}', machine.name),
           () =>
             vscode.postMessage({
               type: 'machineAction',
@@ -1041,7 +1071,7 @@
       actionsWrap.appendChild(
         createIconBtn(
           'plus',
-          `New Terminal on ${machine.name}`,
+          t('New Terminal on {0}', machine.name),
           () =>
             vscode.postMessage({
               type: 'machineAction',
@@ -1056,7 +1086,7 @@
     actionsWrap.appendChild(
       createIconBtn(
         'more',
-        'More machine actions',
+        t('More machine actions'),
         (_e, btn) => showContextMenuFromButton(buildMachineMenuItems(machine), btn, row),
         'row-action-btn'
       )
@@ -1104,13 +1134,13 @@
       const conn = appState.connection;
       if (conn?.state === 'connected') {
         renderEmptyState(
-          'No Spaces or terminals yet',
-          'Create a new Space or launch a terminal from the toolbar above.'
+          t('No Spaces or terminals yet'),
+          t('Create a new Space or launch a terminal from the toolbar above.')
         );
       } else {
         renderEmptyState(
-          'Waiting for herdr-core',
-          'Start the daemon or check the Connection bar below.'
+          t('Waiting for herdr-core'),
+          t('Start the daemon or check the Connection bar below.')
         );
       }
       return;
@@ -1130,7 +1160,7 @@
         collapsible: true,
         expanded: unassigned.expanded,
         extraClass: 'section-row',
-        tooltip: 'Live hc terminals not yet adopted into any Herdr space',
+        tooltip: t('Live hc terminals not yet adopted into any Herdr space'),
       });
       const icon = document.createElement('span');
       icon.className = 'row-codicon';
@@ -1141,7 +1171,7 @@
       main.className = 'row-main';
       const label = document.createElement('span');
       label.className = 'row-label';
-      label.textContent = 'Unassigned Terminals';
+      label.textContent = t('Unassigned Terminals');
       main.appendChild(label);
       row.appendChild(main);
 
@@ -1181,8 +1211,8 @@
     const buckets = data.buckets || [];
     if (buckets.length === 0) {
       renderEmptyState(
-        'No active agent sessions',
-        'Start an agent session (omp, pi, claude, codex, agy) in any Herdr terminal to monitor it here.'
+        t('No active agent sessions'),
+        t('Start an agent session (omp, pi, claude, codex, agy) in any Herdr terminal to monitor it here.')
       );
       return;
     }
@@ -1205,7 +1235,7 @@
       main.className = 'row-main';
       const label = document.createElement('span');
       label.className = 'row-label';
-      label.textContent = bucket.label;
+      label.textContent = t(bucket.label);
       main.appendChild(label);
       row.appendChild(main);
 
@@ -1238,7 +1268,7 @@
   function renderTree() {
     treeRootEl.innerHTML = '';
     if (!appState) {
-      renderEmptyState('Loading…');
+      renderEmptyState(t('Loading…'));
       return;
     }
     if (appState.activeTab === 'sessions') {
@@ -1281,14 +1311,14 @@
     const text = document.createElement('span');
     text.className = 'connection-summary-text';
     if (conn.state === 'connected') {
-      const ver = conn.daemon.version ? `v${conn.daemon.version}` : 'Connected';
-      text.textContent = `Connection · ${ver}`;
+      const ver = conn.daemon.version ? `v${conn.daemon.version}` : t('Connected');
+      text.textContent = t('Connection · {0}', ver);
     } else if (conn.state === 'connecting') {
-      text.textContent = 'Connection · Connecting…';
+      text.textContent = t('Connection · Connecting…');
     } else if (conn.hcCli.installed) {
-      text.textContent = 'Connection · Daemon stopped';
+      text.textContent = t('Connection · Daemon stopped');
     } else {
-      text.textContent = 'Connection · hc not found';
+      text.textContent = t('Connection · hc not found');
     }
     summary.appendChild(text);
 
@@ -1298,7 +1328,7 @@
       const quickBtn = document.createElement('button');
       quickBtn.type = 'button';
       quickBtn.className = 'banner-action-btn';
-      quickBtn.textContent = conn.hcCli.installed ? 'Start' : 'Install';
+      quickBtn.textContent = conn.hcCli.installed ? t('Start') : t('Install');
       quickBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         vscode.postMessage({
@@ -1311,8 +1341,8 @@
       const addMachineBtn = document.createElement('button');
       addMachineBtn.type = 'button';
       addMachineBtn.className = 'banner-action-btn';
-      addMachineBtn.textContent = '+ Machine';
-      addMachineBtn.title = 'Add or manage remote SSH machines';
+      addMachineBtn.textContent = t('+ Machine');
+      addMachineBtn.title = t('Add or manage remote SSH machines');
       addMachineBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         vscode.postMessage({
@@ -1345,56 +1375,63 @@
 
     const rows = [
       {
-        key: 'hc CLI',
+        key: t('hc CLI'),
         value: conn.hcCli.installed
-          ? conn.hcCli.version || conn.hcCli.path || 'Installed'
-          : 'Not found (click to install)',
-        tooltip: conn.hcCli.path || 'Click to install herdr-core (hc)',
+          ? conn.hcCli.version || conn.hcCli.path || t('Installed')
+          : t('Not found (click to install)'),
+        tooltip: conn.hcCli.path || t('Click to install herdr-core (hc)'),
         action: conn.hcCli.installed ? null : 'installCore',
         linkStyle: !conn.hcCli.installed,
       },
       {
-        key: 'Daemon',
+        key: t('Daemon'),
         value: conn.daemon.running
-          ? [conn.daemon.version ? `v${conn.daemon.version}` : 'Running', conn.daemon.pid ? `PID ${conn.daemon.pid}` : '']
+          ? [
+              conn.daemon.version ? `v${conn.daemon.version}` : t('Running'),
+              conn.daemon.pid ? t('PID {0}', conn.daemon.pid) : '',
+            ]
               .filter(Boolean)
               .join(' · ')
           : conn.hcCli.installed
-            ? 'Stopped (click to start)'
-            : 'Disconnected',
+            ? t('Stopped (click to start)')
+            : t('Disconnected'),
         tooltip: conn.daemon.running
-          ? `Connected to ${conn.daemon.socketPath}`
-          : conn.daemon.error || 'Click to run hc server start',
+          ? t('Connected to {0}', conn.daemon.socketPath)
+          : conn.daemon.error || t('Click to run hc server start'),
         action: conn.daemon.running ? 'refresh' : conn.hcCli.installed ? 'startDaemon' : null,
         linkStyle: !conn.daemon.running && conn.hcCli.installed,
       },
       {
-        key: 'Socket',
+        key: t('Socket'),
         value: conn.daemon.socketPath || '',
-        tooltip: `${conn.daemon.socketPath}\nClick to copy path`,
+        tooltip: t('{0}\nClick to copy path', conn.daemon.socketPath),
         action: 'copySocket',
       },
       {
         key: 'herdr-app',
-        value: conn.herdrApp.installed ? 'Available' : 'Not found (Spaces read-only)',
+        value: conn.herdrApp.installed ? t('Available') : t('Not found (Spaces read-only)'),
         tooltip:
-          conn.herdrApp.path || 'Install Herdr.app to create, rename, or adopt Spaces',
+          conn.herdrApp.path || t('Install Herdr.app to create, rename, or adopt Spaces'),
         action: null,
       },
       {
-        key: 'Mode',
+        key: t('Mode'),
         value: conn.modeLabel,
-        tooltip: 'Click to toggle between Mode A (Native) and Mode B (XTerm Webview)',
+        tooltip: t('Click to toggle between Mode A (Native) and Mode B (XTerm Webview)'),
         action: 'switchMode',
         linkStyle: true,
       },
       {
-        key: 'Machines',
+        key: t('Machines'),
         value:
           Array.isArray(conn.machines) && conn.machines.length > 0
-            ? `${conn.machines.filter((m) => m.state === 'connected').length}/${conn.machines.length} connected · Manage…`
-            : 'Add machine…',
-        tooltip: 'Add or manage remote SSH machines',
+            ? t(
+                '{0}/{1} connected · Manage…',
+                conn.machines.filter((m) => m.state === 'connected').length,
+                conn.machines.length
+              )
+            : t('Add machine…'),
+        tooltip: t('Add or manage remote SSH machines'),
         action: 'addMachine',
         linkStyle: true,
       },

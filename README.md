@@ -7,7 +7,7 @@
 [![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/lucacicii.herdr-core-bridge?label=VS%20Code%20Marketplace&color=007acc)](https://marketplace.visualstudio.com/items?itemName=lucacicii.herdr-core-bridge)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/lucacicii/herdr-bridge/blob/main/LICENSE)
 
-[English](#english) | [中文](#中文) | [Changelog](CHANGELOG.md)
+[English](#english) | [中文](#中文) | [日本語](#日本語) | [Changelog](CHANGELOG.md)
 
 ---
 
@@ -61,6 +61,10 @@ Release notes live in [CHANGELOG.md](CHANGELOG.md).
 - `herdrBridge.autoStartDaemon`: Automatically start `hc server start` when installed (default `true`).
 - `herdrBridge.historyLines`: Scrollback history lines requested on attach (default `1000`).
 - `herdrBridge.notifications`: Agent session transition notifications (`"all"`, `"attentionOnly"`, or `"off"`).
+
+### Localization
+
+The extension UI follows the VS Code display language. English, 简体中文, and 日本語 strings live in `src/i18n/messages.ts` (Extension Host UI, sidebar, Settings form) and `package.nls*.json` (Command Palette titles and setting descriptions). Switch with **Configure Display Language** (`zh-cn` or `ja`) and reload the window.
 
 ### FAQ
 
@@ -127,6 +131,10 @@ Press `F5` in VS Code inside this folder to launch the Extension Development Hos
 - `herdrBridge.historyLines`：附着终端时拉取的历史回滚行数（默认 `1000`）。
 - `herdrBridge.notifications`：Agent 会话状态变化通知级别（`"all"`、`"attentionOnly"` 或 `"off"`）。
 
+### 多语言
+
+扩展界面跟随 VS Code 显示语言：English、简体中文、日本語 三种文案分别维护在 `src/i18n/messages.ts`（扩展宿主 UI、侧边栏、设置面板）与 `package.nls*.json`（命令面板标题、设置项描述）。通过「Configure Display Language」切换到 `zh-cn` 或 `ja` 后重载窗口生效。
+
 ### 本地开发
 
 ```bash
@@ -140,3 +148,63 @@ pnpm run verify:publish
 ```
 
 在 VS Code 中打开本项目目录，直接按 `F5` 即可启动 Extension Development Host 进行调试。
+
+---
+
+## 日本語
+
+**Herdr Core Bridge** は VS Code（Cursor、Antigravity IDE などの VS Code ベース IDE を含む）から **`herdr-core`（`hc`）** デーモンへ直接接続し、AI コーディングエージェントのセッション（**Claude Code**、**Codex**、**Antigravity `agy`**、**OMP**、**Pi**、**OpenCode**、**Cursor CLI**、**Grok**、**Prime**）をリアルタイムに監視する統合サイドバーを提供します。永続 PTY を **Herdr Spaces** ごとに整理し、**リモート SSH マシン**の管理、**Native / XTerm Webview** の二重モード接続、エディタからの `@path#L` 参照送信に対応します。
+
+### 主な機能
+
+- **再起動しても切れない永続ターミナル**：すべての PTY は `hc` デーモンがホストするため、VS Code を閉じたり再読み込みしても実行中のエージェントは停止しません。Native ターミナルは起動時に自動復元されます。
+- **エージェントセッションのリアルタイム監視**：実行中のセッションを **Needs You**（承認待ち／エラー）、**Working**、**Done**、**Idle** にグループ化し、Activity Bar バッジ、ステータスバー概要、承認要求や完了時の OS 通知を提供します。
+- **動的セッションタイトル同期（`/new`・`/clear` 対応）**：各ターミナル内で実際に動いているセッション（`omp` の TTY レコード、`claude` の PID セッションファイル、`agy`/`codex`/`pi` の開いているファイルハンドルと `/new` ベースライン）を解決し、サイドバー、Native タブ、XTerm Webview のタイトルをリアルタイムに更新します。
+- **Herdr Spaces とワークスペース同期**：`Herdr.app` の Spaces（`herdr.space`）と双方向同期し、Space の作成・名前変更、Space 内でのターミナル起動、未所属ターミナルの割り当てに対応します。
+- **リモート SSH マシン管理**：`~/.ssh/config` を読み取り、サイドバーと設定 UI からホストの追加・接続・ログイン、およびリモートホスト上の永続ターミナルや Space の起動を行えます。
+- **二重ターミナルホストモード**：
+  - **モード A（`native`）**：VS Code ネイティブの `Pseudoterminal` による、ネイティブショートカット（`Cmd+F`、`Cmd+K`）、パネルのドラッグ＆ドロップ分割、タブタイトルの動的更新、クリック可能な `path:line` リンク。
+  - **モード B（`webview`）**：`@xterm/xterm` を内蔵した Webview による、共有 PTY サイズの正確な同期（`Fit: On/Off`）、フォーカス追跡、複数行ブラケットペースト、ファイルのドラッグ＆ドロップ（`@relative/path`）、`path:line` へのエディタジャンプ。
+- **エディタからのコード参照**：エディタで範囲を選択し、右クリックから `Herdr Bridge: Send Reference (@path#L) to Active Terminal` を実行すると、`@relative/path#Lstart-end` とスニペットがアクティブな Herdr ターミナルへ送信されます。
+
+### Agent Resume Panel との連携
+
+**Herdr Core Bridge** と **[Agent Resume Panel](https://github.com/lucacicii/agent-resume-panel)**（[Marketplace](https://marketplace.visualstudio.com/items?itemName=lucacicii.agent-resume-panel-v2) · [Open VSX](https://open-vsx.org/extension/lucacicii/agent-resume-panel-v2)）は VS Code 上で補完的に連携します：
+
+- **Herdr Core Bridge** は**実行中のターミナル、SSH マシン、Space の管理**を担当します（`hc` デーモン接続、`working`/`blocked`/`done`/`idle` のライブ状態、Native と XTerm Webview の共有 PTY 接続、`@path#L` 参照送信）。
+- **Agent Resume Panel** は**セッション履歴、GTD、知識の蓄積**を担当します（Codex、Claude Code、Antigravity、Grok、OpenCode、Pi、Prime Agent、OMP、Cursor の履歴インデックス、Markdown ノート、LLM 要約／自動リネーム／ハンドオフ）。
+
+両方の拡張機能をインストールすると、エディタ内の拡張 API を通じて自動的に接続されます：
+
+- **読みやすい動的セッションタイトル**：Agent Resume Panel が照合したセッションタイトルを、サイドバー、Native ターミナルタブ、Webview パネルに表示し、`/new`・`/clear`・自動リネーム時に即座に更新します。
+- **ワンクリックのコンテキストアクション**：Herdr Bridge のターミナルを右クリックして、Agent Resume Panel の**プレビュー**、**Markdown ノート**、**GTD ステータス設定**を直接実行できます。
+- **手動リンク／リンク解除**：任意のターミナルを Agent Resume セッションにリンク、または競合保護付きでリンク解除できます。
+- **シームレスな復元とエイリアス同期**：Agent Resume Panel のツリーには Herdr のライブ状態バッジが表示され、Herdr Core Bridge 経由でセッションを復元し、プロジェクトのエイリアスを Herdr Space 名に同期します。
+
+### 設定
+
+リリースノートは [CHANGELOG.md](CHANGELOG.md) を参照してください。
+
+- `herdrBridge.terminalMode`：既定のターミナルモード（`"native"` または `"webview"`）。
+- `herdrBridge.socketPath`：`hc` の Unix ソケットパス（既定では `HC_SOCKET` または `~/.local/state/herdr-core/default/default.sock`）。
+- `herdrBridge.autoStartDaemon`：インストール時に `hc server start` を自動実行します（既定 `true`）。
+- `herdrBridge.historyLines`：接続時に取得するスクロールバック行数（既定 `1000`）。
+- `herdrBridge.notifications`：エージェントセッション状態の遷移通知（`"all"`、`"attentionOnly"`、`"off"`）。
+
+### 多言語
+
+拡張機能の UI は VS Code の表示言語に追従します。English、简体中文、日本語 の文言は `src/i18n/messages.ts`（拡張機能ホスト UI、サイドバー、設定フォーム）と `package.nls*.json`（コマンドパレットのタイトル、設定項目の説明）で管理しています。**Configure Display Language** で `zh-cn` または `ja` に切り替えてからウィンドウを再読み込みしてください。
+
+### 開発
+
+```bash
+pnpm install
+pnpm run typecheck
+pnpm run test
+pnpm run build
+pnpm run smoke:hc
+pnpm run package
+pnpm run verify:publish
+```
+
+VS Code でこのフォルダを開き `F5` を押すと Extension Development Host が起動します。

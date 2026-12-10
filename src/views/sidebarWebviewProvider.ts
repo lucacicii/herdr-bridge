@@ -16,6 +16,7 @@ import {
 } from '../hub/sessionMonitor';
 import type { TerminalManager } from '../terminal/manager';
 import { formatTerminalDisplayName, type TerminalMode } from '../terminal/types';
+import { htmlLang, t, webviewI18nJson } from '../i18n';
 import {
   loadMainSpaceActions,
   loadSpaceItemOrder,
@@ -36,7 +37,7 @@ const SPACE_EXPANSION_KEY = 'herdrBridge.sidebar.spaceExpansion';
 const MACHINE_EXPANSION_KEY = 'herdrBridge.sidebar.machineExpansion';
 const BUCKET_EXPANSION_KEY = 'herdrBridge.sidebar.bucketExpansion';
 const CONNECTION_EXPANDED_KEY = 'herdrBridge.sidebar.connectionExpanded';
-const WEBVIEW_ASSET_VERSION = '4';
+const WEBVIEW_ASSET_VERSION = '5';
 
 const BUCKET_ORDER: readonly SessionBucket[] = ['needsYou', 'working', 'done', 'idle'];
 
@@ -248,6 +249,8 @@ export class SidebarWebviewProvider implements vscode.WebviewViewProvider, vscod
       .readFileSync(htmlPath, 'utf8')
       .replaceAll('{{cspSource}}', webview.cspSource)
       .replaceAll('{{nonce}}', nonce)
+      .replaceAll('{{lang}}', htmlLang())
+      .replaceAll('{{i18nScript}}', `<script nonce="${nonce}">window.__HERDR_I18N__ = ${webviewI18nJson()};</script>`)
       .replaceAll('{{styleUri}}', `${styleUri.toString()}?v=${WEBVIEW_ASSET_VERSION}`)
       .replaceAll('{{scriptUri}}', `${scriptUri.toString()}?v=${WEBVIEW_ASSET_VERSION}`);
   }
@@ -501,20 +504,25 @@ export class SidebarWebviewProvider implements vscode.WebviewViewProvider, vscod
     const folder = effectiveCwd ? path.basename(effectiveCwd) : '';
     const spaceBase = spaceFolder ? path.basename(spaceFolder) : '';
     const folderLabel = folder && folder !== spaceBase ? folder : !spaceBase ? folder : '';
-    const description = [status, folderLabel].filter(Boolean).join(' · ');
+    const description = [t(status), folderLabel].filter(Boolean).join(' · ');
 
     const tooltipLines = [
-      `Address: ${term.address}`,
+      t('Address: {0}', term.address),
       syncedSession
-        ? `Session: [${syncedSession.provider}] ${syncedSession.title} (${syncedSession.id})`
+        ? t(
+            'Session: [{0}] {1} ({2})',
+            syncedSession.provider,
+            syncedSession.title,
+            syncedSession.id
+          )
         : acpMeta
-          ? `ACP Chat: ${acpMeta.chatId}`
+          ? t('ACP Chat: {0}', acpMeta.chatId)
           : '',
-      `State: ${term.state} (${effectiveState})`,
-      term.foreground?.name ? `Process: ${term.foreground.name}` : '',
-      effectiveCwd ? `CWD: ${effectiveCwd}` : '',
-      term.status?.msg ? `Message: ${term.status.msg}` : '',
-      `Size: ${term.cols}×${term.rows}`,
+      t('State: {0} ({1})', t(term.state), t(effectiveState)),
+      term.foreground?.name ? t('Process: {0}', term.foreground.name) : '',
+      effectiveCwd ? t('CWD: {0}', effectiveCwd) : '',
+      term.status?.msg ? t('Message: {0}', term.status.msg) : '',
+      t('Size: {0}×{1}', term.cols, term.rows),
     ].filter(Boolean);
 
     return {
@@ -558,13 +566,15 @@ export class SidebarWebviewProvider implements vscode.WebviewViewProvider, vscod
       : term.labels?.['alma.session'] || syncedSession?.id;
     const tooltipLines = [
       `${prog.label} (${term.address})`,
-      syncedSession ? `Session Title: ${syncedSession.title}` : '',
-      `Status: ${getEffectiveAgentState(term)}${term.status?.kind ? ` (${term.status.kind})` : ''}`,
-      term.status?.msg ? `Message: ${term.status.msg}` : '',
-      spaceName ? `Space: ${spaceName}` : '',
-      effectiveCwd ? `CWD: ${effectiveCwd}` : '',
-      sessionId ? `Session: ${sessionId}` : '',
-      age ? `Updated: ${age}` : '',
+      syncedSession ? t('Session Title: {0}', syncedSession.title) : '',
+      term.status?.kind
+        ? t('Status: {0} ({1})', t(getEffectiveAgentState(term)), t(term.status.kind))
+        : t('Status: {0}', t(getEffectiveAgentState(term))),
+      term.status?.msg ? t('Message: {0}', term.status.msg) : '',
+      spaceName ? t('Space: {0}', spaceName) : '',
+      effectiveCwd ? t('CWD: {0}', effectiveCwd) : '',
+      sessionId ? t('Session: {0}', sessionId) : '',
+      age ? t('Updated: {0}', age) : '',
     ].filter(Boolean);
 
     return {
@@ -591,11 +601,11 @@ export class SidebarWebviewProvider implements vscode.WebviewViewProvider, vscod
         ? Boolean(this.spaceExpansion[sp.id])
         : sp.terminals.length > 0;
     const tooltip = [
-      `Space: ${sp.name}`,
-      `ID: ${sp.id}`,
-      sp.machine ? `Machine: ${sp.machine}` : '',
-      sp.folder ? `Folder: ${sp.folder}` : '',
-      `Terminals: ${sp.terminals.length}`,
+      t('Space: {0}', sp.name),
+      t('ID: {0}', sp.id),
+      sp.machine ? t('Machine: {0}', sp.machine) : '',
+      sp.folder ? t('Folder: {0}', sp.folder) : '',
+      t('Terminals: {0}', sp.terminals.length),
     ]
       .filter(Boolean)
       .join('\n');
@@ -651,12 +661,12 @@ export class SidebarWebviewProvider implements vscode.WebviewViewProvider, vscod
           ? Boolean(this.machineExpansion[m.name])
           : terminalCount > 0 || machineSpaces.length > 0;
       const tooltip = [
-        `Machine: ${m.name}`,
-        `Target: ${m.target}`,
-        `State: ${m.state}`,
-        m.version ? `hc: ${m.version}` : '',
-        m.why ? `Detail: ${m.why}` : '',
-        `Terminals: ${terminalCount}`,
+        t('Machine: {0}', m.name),
+        t('Target: {0}', m.target),
+        t('State: {0}', t(m.state)),
+        m.version ? t('hc: {0}', m.version) : '',
+        m.why ? t('Detail: {0}', m.why) : '',
+        t('Terminals: {0}', terminalCount),
       ]
         .filter(Boolean)
         .join('\n');
@@ -738,7 +748,10 @@ export class SidebarWebviewProvider implements vscode.WebviewViewProvider, vscod
       state: this.deps.hub.getConnectionState(),
       expanded: this.connectionExpanded,
       preferredMode,
-      modeLabel: preferredMode === 'webview' ? 'XTerm Webview (Mode B)' : 'Native Terminal (Mode A)',
+      modeLabel:
+        preferredMode === 'webview'
+          ? t('XTerm Webview (Mode B)')
+          : t('Native Terminal (Mode A)'),
       hcCli: env?.hcCli ?? { installed: false },
       daemon: env?.daemon ?? {
         running: false,

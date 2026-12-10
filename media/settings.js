@@ -1,6 +1,33 @@
 (function () {
   const vscode = acquireVsCodeApi();
 
+  const i18nBridge = window.__HERDR_I18N__ || { locale: 'en', messages: {} };
+  function t(template, ...args) {
+    const translated = i18nBridge.messages[template] || template;
+    if (args.length === 0) {
+      return translated;
+    }
+    return translated.replace(/\{(\d+)\}/g, (match, index) => {
+      const value = args[Number(index)];
+      return value === undefined || value === null ? match : String(value);
+    });
+  }
+  function applyStaticI18n() {
+    if (typeof document.querySelectorAll !== 'function') {
+      return;
+    }
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      el.textContent = t(el.getAttribute('data-i18n'));
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+      el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria')));
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+      el.setAttribute('title', t(el.getAttribute('data-i18n-title')));
+    });
+  }
+  applyStaticI18n();
+
   /** @type {Array<{id: string, title: string, description?: string, fields: Array<{key: string, label: string, description: string, type: string, default: unknown, enum?: string[], enumLabels?: Record<string, string>, minimum?: number, maximum?: number, placeholder?: string}>}>} */
   let sections = [];
   /** @type {Record<string, unknown>} */
@@ -74,7 +101,12 @@
       title: 'Space Menu',
       description: 'Configure and drag to reorder Space quick hover buttons and context menu actions.',
     },
-  ];
+  ].map((section) => ({
+    ...section,
+    navLabel: t(section.navLabel),
+    title: t(section.title),
+    description: t(section.description),
+  }));
 
   function loadMenuState(state, raw) {
     state.dirty = false;
@@ -147,8 +179,8 @@
       const handle = document.createElement('button');
       handle.type = 'button';
       handle.className = 'menu-editor-drag-handle';
-      handle.title = 'Drag to reorder';
-      handle.setAttribute('aria-label', 'Drag to reorder');
+      handle.title = t('Drag to reorder');
+      handle.setAttribute('aria-label', t('Drag to reorder'));
       handle.draggable = true;
       handle.textContent = '⋮⋮';
 
@@ -209,7 +241,7 @@
 
       const label = document.createElement('span');
       label.className = 'menu-editor-label';
-      label.textContent = state.labels[actionId] || actionId;
+      label.textContent = t(state.labels[actionId] || actionId);
 
       checkWrap.appendChild(checkbox);
       checkWrap.appendChild(label);
@@ -236,7 +268,7 @@
       button.type = 'button';
       button.className = `settings-nav-item${section.id === activeSectionId ? ' active' : ''}`;
       button.dataset.section = section.id;
-      button.textContent = section.title;
+      button.textContent = t(section.title);
       button.addEventListener('click', () => {
         activeSectionId = section.id;
         renderNav();
@@ -266,12 +298,12 @@
 
     const label = document.createElement('label');
     label.className = 'settings-label';
-    label.textContent = field.label;
+    label.textContent = t(field.label);
     wrapper.appendChild(label);
 
     const description = document.createElement('div');
     description.className = 'settings-description';
-    description.textContent = field.description;
+    description.textContent = t(field.description);
     wrapper.appendChild(description);
 
     if (field.type === 'boolean') {
@@ -285,7 +317,7 @@
         values[field.key] = input.checked;
       });
       const text = document.createElement('span');
-      text.textContent = field.label;
+      text.textContent = t(field.label);
       row.appendChild(input);
       row.appendChild(text);
       wrapper.appendChild(row);
@@ -299,7 +331,7 @@
       for (const option of field.enum) {
         const el = document.createElement('option');
         el.value = option;
-        el.textContent = field.enumLabels?.[option] || option;
+        el.textContent = t(field.enumLabels?.[option] || option);
         select.appendChild(el);
       }
       select.value = String(values[field.key] ?? field.default);
@@ -347,7 +379,7 @@
 
     const title = document.createElement('h3');
     title.className = 'connection-card-title';
-    title.textContent = 'Live Environment Status';
+    title.textContent = t('Live Environment Status');
     connectionStatusSection.appendChild(title);
 
     const rowsWrap = document.createElement('div');
@@ -355,45 +387,45 @@
 
     const stateLabel =
       connection.state === 'connected'
-        ? 'Connected'
+        ? t('Connected')
         : connection.state === 'connecting'
-          ? 'Connecting…'
-          : 'Disconnected';
+          ? t('Connecting…')
+          : t('Disconnected');
 
     const rows = [
       {
-        key: 'Status',
+        key: t('Status'),
         value: stateLabel,
         dot: connection.state || 'disconnected',
       },
       {
-        key: 'hc CLI',
+        key: t('hc CLI'),
         value: connection.hcCli?.installed
-          ? connection.hcCli.version || connection.hcCli.path || 'Installed'
-          : 'Not found',
+          ? connection.hcCli.version || connection.hcCli.path || t('Installed')
+          : t('Not found'),
       },
       {
-        key: 'Daemon',
+        key: t('Daemon'),
         value: connection.daemon?.running
           ? [
-              connection.daemon.version ? `v${connection.daemon.version}` : 'Running',
-              connection.daemon.pid ? `PID ${connection.daemon.pid}` : '',
+              connection.daemon.version ? `v${connection.daemon.version}` : t('Running'),
+              connection.daemon.pid ? t('PID {0}', connection.daemon.pid) : '',
             ]
               .filter(Boolean)
               .join(' · ')
           : connection.hcCli?.installed
-            ? 'Stopped'
-            : 'Disconnected',
+            ? t('Stopped')
+            : t('Disconnected'),
       },
       {
-        key: 'Socket',
+        key: t('Socket'),
         value: connection.daemon?.socketPath || '—',
       },
       {
         key: 'herdr-app',
         value: connection.herdrApp?.installed
-          ? connection.herdrApp.path || 'Available'
-          : 'Not found (Spaces read-only)',
+          ? connection.herdrApp.path || t('Available')
+          : t('Not found (Spaces read-only)'),
       },
     ];
 
@@ -430,7 +462,7 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `settings-btn${primary ? ' settings-btn-primary' : ''}`;
-      btn.textContent = label;
+      btn.textContent = t(label);
       btn.addEventListener('click', () => {
         vscode.postMessage({ type: 'connectionAction', action });
       });
@@ -465,7 +497,7 @@
       cls += ' settings-btn-danger';
     }
     btn.className = cls;
-    btn.textContent = label;
+    btn.textContent = t(label);
     if (opts.disabled) {
       btn.disabled = true;
     }
@@ -484,7 +516,7 @@
     box.className = `machine-notice${state.status === 'error' ? ' error' : ''}`;
 
     const msg = document.createElement('div');
-    msg.textContent = state.message || 'Operation failed.';
+    msg.textContent = state.message || t('Operation failed.');
     box.appendChild(msg);
 
     if (state.command) {
@@ -502,7 +534,7 @@
             vscode.postMessage({
               type: 'runMachineCommand',
               command: state.command,
-              title: 'Add Herdr Machine',
+              title: t('Add Herdr Machine'),
             });
           },
           { primary: true }
@@ -539,10 +571,10 @@
       notice.className = 'machine-notice';
       const title = document.createElement('div');
       title.className = 'machine-notice-title';
-      title.textContent = 'Local herdr-core daemon is not running';
+      title.textContent = t('Local herdr-core daemon is not running');
       notice.appendChild(title);
       const body = document.createElement('div');
-      body.textContent = 'Start the local hc daemon to list or add remote machines.';
+      body.textContent = t('Start the local hc daemon to list or add remote machines.');
       notice.appendChild(body);
       const actions = document.createElement('div');
       actions.className = 'machine-notice-actions';
@@ -574,7 +606,7 @@
     addedHeader.className = 'machines-card-header';
     const addedTitle = document.createElement('h3');
     addedTitle.className = 'machines-card-title';
-    addedTitle.textContent = `Added Machines (${addedMachines.length})`;
+    addedTitle.textContent = t('Added Machines ({0})', addedMachines.length);
     addedHeader.appendChild(addedTitle);
     addedHeader.appendChild(
       createMachineActionButton('Refresh', () => vscode.postMessage({ type: 'loadMachines' }))
@@ -587,7 +619,7 @@
     if (addedMachines.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'machines-empty';
-      empty.textContent = 'No remote machines added yet. Pick a host from ~/.ssh/config or enter one below.';
+      empty.textContent = t('No remote machines added yet. Pick a host from ~/.ssh/config or enter one below.');
       addedList.appendChild(empty);
     } else {
       for (const m of addedMachines) {
@@ -603,7 +635,7 @@
 
         const dot = document.createElement('span');
         dot.className = `machine-status-dot ${m.state || 'unreachable'}`;
-        dot.title = m.state || 'unknown';
+        dot.title = t(m.state || 'unknown');
         main.appendChild(dot);
 
         const textWrap = document.createElement('div');
@@ -614,7 +646,7 @@
         nameEl.textContent = m.name;
         textWrap.appendChild(nameEl);
 
-        const subParts = [m.target, m.state || 'unknown'];
+        const subParts = [m.target, t(m.state || 'unknown')];
         if (m.version) {
           subParts.push(`hc ${m.version}`);
         }
@@ -647,7 +679,7 @@
                 vscode.postMessage({
                   type: 'runMachineCommand',
                   command: loginCmd,
-                  title: `Login: ${m.name}`,
+                  title: t('Login: {0}', m.name),
                 });
               },
               { primary: true }
@@ -691,11 +723,12 @@
           notice.className = 'machine-notice';
           const nTitle = document.createElement('div');
           nTitle.className = 'machine-notice-title';
-          nTitle.textContent = `Agents on ${m.name} stop when you disconnect`;
+          nTitle.textContent = t('Agents on {0} stop when you disconnect', m.name);
           notice.appendChild(nTitle);
           const nBody = document.createElement('div');
-          nBody.textContent =
-            'The server ends your programs when your last login closes. Run this on the remote machine once:';
+          nBody.textContent = t(
+            'The server ends your programs when your last login closes. Run this on the remote machine once:'
+          );
           notice.appendChild(nBody);
           const code = document.createElement('div');
           code.className = 'machine-code';
@@ -719,11 +752,12 @@
           notice.className = 'machine-notice';
           const nTitle = document.createElement('div');
           nTitle.className = 'machine-notice-title';
-          nTitle.textContent = `${mac.name} is a Mac: allow its folders once`;
+          nTitle.textContent = t('{0} is a Mac: allow its folders once', mac.name);
           notice.appendChild(nTitle);
           const nBody = document.createElement('div');
-          nBody.textContent =
-            'Give herdr-core Full Disk Access on that Mac so agents can read Desktop, Documents, or Downloads without blocking on a remote prompt:';
+          nBody.textContent = t(
+            'Give herdr-core Full Disk Access on that Mac so agents can read Desktop, Documents, or Downloads without blocking on a remote prompt:'
+          );
           notice.appendChild(nBody);
           const code = document.createElement('div');
           code.className = 'machine-code';
@@ -733,7 +767,7 @@
           nActions.className = 'machine-notice-actions';
           nActions.appendChild(
             createMachineActionButton(
-              `Open Setting on ${mac.name}`,
+              t('Open Setting on {0}', mac.name),
               () => {
                 vscode.postMessage({ type: 'openRemoteMacPrivacy', machine: mac.name });
               },
@@ -743,7 +777,7 @@
           if (mac.opened) {
             const openedHint = document.createElement('span');
             openedHint.className = 'machine-badge';
-            openedHint.textContent = "It's open on the Mac's screen.";
+            openedHint.textContent = t("It's open on the Mac's screen.");
             nActions.appendChild(openedHint);
           }
           notice.appendChild(nActions);
@@ -765,7 +799,7 @@
     sshHeader.className = 'machines-card-header';
     const sshTitle = document.createElement('h3');
     sshTitle.className = 'machines-card-title';
-    sshTitle.textContent = 'From ~/.ssh/config';
+    sshTitle.textContent = t('From ~/.ssh/config');
     sshHeader.appendChild(sshTitle);
     sshCard.appendChild(sshHeader);
 
@@ -775,7 +809,7 @@
     if (data.sshHosts === null) {
       const loading = document.createElement('div');
       loading.className = 'machines-empty';
-      loading.textContent = 'Reading ~/.ssh/config…';
+      loading.textContent = t('Reading ~/.ssh/config…');
       sshList.appendChild(loading);
     } else {
       const availableHosts = (data.sshHosts || []).filter((h) => !isHostAdded(h.alias, addedMachines));
@@ -784,8 +818,8 @@
         empty.className = 'machines-empty';
         empty.textContent =
           (data.sshHosts || []).length > 0
-            ? 'All named hosts from ~/.ssh/config have already been added.'
-            : 'No named hosts found in ~/.ssh/config.';
+            ? t('All named hosts from ~/.ssh/config have already been added.')
+            : t('No named hosts found in ~/.ssh/config.');
         sshList.appendChild(empty);
       } else {
         for (const h of availableHosts) {
@@ -810,7 +844,7 @@
           const hostPart = [h.user, h.hostname].filter(Boolean).join('@');
           const subText =
             (hostPart ? (h.port ? `${hostPart}:${h.port}` : hostPart) : '') ||
-            (Array.isArray(h.aliases) && h.aliases.length > 0 ? `also ${h.aliases.join(', ')}` : '');
+            (Array.isArray(h.aliases) && h.aliases.length > 0 ? t('also {0}', h.aliases.join(', ')) : '');
           if (subText) {
             const subEl = document.createElement('span');
             subEl.className = 'machine-sub';
@@ -859,7 +893,7 @@
     manualHeader.className = 'machines-card-header';
     const manualTitle = document.createElement('h3');
     manualTitle.className = 'machines-card-title';
-    manualTitle.textContent = 'Or type how SSH reaches it';
+    manualTitle.textContent = t('Or type how SSH reaches it');
     manualHeader.appendChild(manualTitle);
     manualCard.appendChild(manualHeader);
 
@@ -918,8 +952,8 @@
     advToggleBtn.type = 'button';
     advToggleBtn.className = 'settings-link-btn';
     advToggleBtn.textContent = manualAdvancedOpen
-      ? 'Hide advanced options (--name, --via, --session)'
-      : 'Advanced options (--name, --via, --session)';
+      ? t('Hide advanced options (--name, --via, --session)')
+      : t('Advanced options (--name, --via, --session)');
     advToggleBtn.addEventListener('click', () => {
       manualAdvancedOpen = !manualAdvancedOpen;
       renderMachinesSection();
@@ -942,13 +976,13 @@
       };
 
       advFields.appendChild(
-        makeAdvInput('Custom name (--name, required when using --via)', manualName, (v) => {
+        makeAdvInput(t('Custom name (--name, required when using --via)'), manualName, (v) => {
           manualName = v;
         })
       );
       advFields.appendChild(
         makeAdvInput(
-          'Custom transport command (--via, e.g. fly ssh console -a app --pty=false -C)',
+          t('Custom transport command (--via, e.g. fly ssh console -a app --pty=false -C)'),
           manualVia,
           (v) => {
             manualVia = v;
@@ -956,7 +990,7 @@
         )
       );
       advFields.appendChild(
-        makeAdvInput('Remote hc session (--session, optional)', manualSession, (v) => {
+        makeAdvInput(t('Remote hc session (--session, optional)'), manualSession, (v) => {
           manualSession = v;
         })
       );
@@ -988,7 +1022,7 @@
 
     if (isMachines) {
       const meta = EXTRA_SECTIONS.find((entry) => entry.id === 'machines');
-      sectionTitle.textContent = meta?.title || 'Machines';
+      sectionTitle.textContent = meta?.title || t('Machines');
       sectionDescription.textContent = meta?.description || '';
       machinesSection?.classList.remove('hidden');
       renderMachinesSection();
@@ -997,7 +1031,7 @@
 
     if (sectionId === 'terminalMenu') {
       const meta = EXTRA_SECTIONS.find((entry) => entry.id === 'terminalMenu');
-      sectionTitle.textContent = meta?.title || 'Terminal Menu';
+      sectionTitle.textContent = meta?.title || t('Terminal Menu');
       sectionDescription.textContent = meta?.description || '';
       terminalMenuActions.classList.remove('hidden');
       renderMenuEditorList(terminalMenuList, terminalMenuState);
@@ -1006,7 +1040,7 @@
 
     if (sectionId === 'spaceMenu') {
       const meta = EXTRA_SECTIONS.find((entry) => entry.id === 'spaceMenu');
-      sectionTitle.textContent = meta?.title || 'Space Menu';
+      sectionTitle.textContent = meta?.title || t('Space Menu');
       sectionDescription.textContent = meta?.description || '';
       spaceMenuActions.classList.remove('hidden');
       renderMenuEditorList(spaceMenuList, spaceMenuState);
@@ -1018,8 +1052,8 @@
       return;
     }
 
-    sectionTitle.textContent = section.title;
-    sectionDescription.textContent = section.description || '';
+    sectionTitle.textContent = t(section.title);
+    sectionDescription.textContent = t(section.description || '');
 
     for (const field of section.fields || []) {
       fieldsEl.appendChild(renderField(field));
@@ -1148,7 +1182,7 @@
         lastManualKey = '';
       }
       showStatus(
-        `Added machine "${message.machine?.name || message.target || ''}".`,
+        t('Added machine "{0}".', message.machine?.name || message.target || ''),
         'success'
       );
       if (activeSectionId === 'machines') {
@@ -1161,14 +1195,14 @@
       terminalMenuState.dirty = false;
       spaceMenuState.dirty = false;
       saveBtn.disabled = false;
-      showStatus('Settings saved.', 'success');
+      showStatus(t('Settings saved.'), 'success');
       renderSection(activeSectionId);
       return;
     }
 
     if (message.type === 'saveError') {
       saveBtn.disabled = false;
-      showStatus(message.error || 'Failed to save settings.', 'error');
+      showStatus(message.error || t('Failed to save settings.'), 'error');
     }
   });
 

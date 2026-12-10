@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{lang}}">
   <head>
     <meta charset="UTF-8" />
     <meta
@@ -7,12 +7,13 @@
       content="default-src 'none'; img-src {{cspSource}}; style-src {{cspSource}}; script-src 'nonce-{{nonce}}';"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    {{i18nScript}}
     <link rel="stylesheet" href="{{styleUri}}" />
   </head>
   <body>
     <div class="sidebar-shell">
       <header class="sidebar-header">
-        <nav id="tab-bar" class="tab-bar" role="tablist" aria-label="Herdr Bridge Views"></nav>
+        <nav id="tab-bar" class="tab-bar" role="tablist" aria-label="Herdr Bridge Views" data-i18n-aria="Herdr Bridge Views"></nav>
         <div id="toolbar-row" class="toolbar-row" role="toolbar"></div>
       </header>
       <main id="tree-root" class="tree-root" role="tree" tabindex="0"></main>

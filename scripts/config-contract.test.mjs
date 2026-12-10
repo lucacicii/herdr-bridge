@@ -26,8 +26,34 @@ async function loadModule(relPath) {
 }
 
 const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
+const nlsFiles = ['package.nls.json', 'package.nls.zh-cn.json', 'package.nls.ja.json'];
+const nlsBundles = nlsFiles.map((file) => ({
+  file,
+  messages: JSON.parse(fs.readFileSync(path.join(rootDir, file), 'utf8')),
+}));
+const englishNls = nlsBundles[0].messages;
+
+// Manifest titles and descriptions may be `%key%` references into package.nls*.json.
+const localize = (value, bundle = englishNls) => {
+  if (typeof value !== 'string') {
+    return value;
+  }
+  const match = /^%(.*)%$/.exec(value);
+  if (!match) {
+    return value;
+  }
+  const text = bundle[match[1]];
+  assert.ok(text, `package.nls bundle is missing key ${match[1]}`);
+  return text;
+};
+
 const manifestProps = pkg.contributes.configuration.properties;
-const commandTitles = new Set(pkg.contributes.commands.map((command) => command.title));
+// README mentions Command Palette entries in every language, so accept all bundles.
+const commandTitles = new Set(
+  nlsBundles.flatMap(({ messages }) =>
+    pkg.contributes.commands.map((command) => localize(command.title, messages))
+  )
+);
 const readme = fs.readFileSync(path.join(rootDir, 'README.md'), 'utf8');
 
 const fields = (await loadModule(path.join('src', 'settings', 'settingsSchema.ts')))
@@ -98,7 +124,7 @@ for (const field of fields) {
         `README.md:${line} options of herdrBridge.${field.key}`
       );
     } else if (field.type !== 'string') {
-      const stated = /(?:default|默认) `([^`]*)`/.exec(text)?.[1];
+      const stated = /(?:default|默认|既定) `([^`]*)`/.exec(text)?.[1];
       assert.equal(stated, String(prop.default), `README.md:${line} default of herdrBridge.${field.key}`);
     }
   }

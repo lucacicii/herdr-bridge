@@ -135,7 +135,7 @@ function createFakeElement(tagName, id = '') {
   return el;
 }
 
-function createHarness(scriptSource, filename, elementDefs) {
+function createHarness(scriptSource, filename, elementDefs, options = {}) {
   const elements = new Map();
   for (const [id, tag, hidden] of elementDefs) {
     const el = createFakeElement(tag, id);
@@ -178,6 +178,7 @@ function createHarness(scriptSource, filename, elementDefs) {
   };
 
   const windowObj = {
+    __HERDR_I18N__: options.i18n,
     innerWidth: 320,
     innerHeight: 800,
     addEventListener(type, fn) {
@@ -228,7 +229,7 @@ function createHarness(scriptSource, filename, elementDefs) {
   };
 }
 
-function createSidebarHarness() {
+function createSidebarHarness(options) {
   return createHarness(sidebarSource, 'sidebarPanel.js', [
     ['tab-bar', 'nav', false],
     ['toolbar-row', 'div', false],
@@ -237,10 +238,10 @@ function createSidebarHarness() {
     ['context-menu', 'div', true],
     ['context-submenu', 'div', true],
     ['hover-tooltip', 'div', true],
-  ]);
+  ], options);
 }
 
-function createSettingsHarness() {
+function createSettingsHarness(options) {
   return createHarness(settingsSource, 'settings.js', [
     ['settings-nav-list', 'nav', false],
     ['section-title', 'h1', false],
@@ -258,7 +259,7 @@ function createSettingsHarness() {
     ['settings-link-vscode', 'button', false],
     ['settings-link-documentation', 'button', false],
     ['settings-link-report-issue', 'button', false],
-  ]);
+  ], options);
 }
 
 const TERMINAL_ORDER = [
@@ -913,6 +914,55 @@ function rowHoverButtonLabels(row) {
     order: TERMINAL_ORDER,
     checked: TERMINAL_DEFAULT_MAIN,
   });
+}
+
+// 5. The webview consumes the dictionary injected by the Extension Host.
+{
+  const h = createSidebarHarness({
+    i18n: {
+      locale: 'zh-cn',
+      messages: {
+        'Open in Native Terminal (Mode A)': '在原生终端中打开（模式 A）',
+        'Kill Terminal': '结束终端',
+        'Show More': '显示更多',
+        'Customize Terminal Menu': '自定义终端菜单',
+      },
+    },
+  });
+  h.sendMessage(
+    makeSidebarState({
+      arpAvailable: false,
+      spaces: [makeSpace({ terminals: [makeTerminal()] })],
+    })
+  );
+
+  const termRow = findRowByLabel(h.elements.get('tree-root'), 'Session T1');
+  termRow.dispatchEvent('contextmenu', { clientX: 40, clientY: 40 });
+  const labels = menuButtonLabels(h.elements.get('context-menu')).map((i) => i.label);
+  assert.ok(labels.includes('在原生终端中打开（模式 A）'), `localized native label: ${labels.join(', ')}`);
+  assert.ok(labels.includes('结束终端'), `localized kill label: ${labels.join(', ')}`);
+  assert.ok(labels.includes('自定义终端菜单'), `localized menu editor label: ${labels.join(', ')}`);
+}
+
+// 6. The Settings form renders section titles from the dictionary.
+{
+  const h = createSettingsHarness({
+    i18n: { locale: 'zh-cn', messages: { General: '常规', Terminal: '终端' } },
+  });
+  h.sendMessage({
+    type: 'init',
+    activeSection: 'general',
+    sections: [
+      { id: 'general', title: 'General', description: 'Agent session notifications.', fields: [] },
+      { id: 'terminal', title: 'Terminal', description: 'Terminal mode', fields: [] },
+    ],
+    values: {},
+  });
+  const navTexts = h.elements
+    .get('settings-nav-list')
+    .children.map((child) => String(child.textContent));
+  assert.ok(navTexts.includes('常规'), `localized nav: ${navTexts.join(', ')}`);
+  assert.ok(navTexts.includes('终端'), `localized nav: ${navTexts.join(', ')}`);
 }
 
 console.log('All sidebar-menu-and-settings tests passed.');

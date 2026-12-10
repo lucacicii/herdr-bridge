@@ -11,10 +11,11 @@ import {
 } from '../hc/sshConfig';
 import type { HcMachineView } from '../hc/types';
 import type { ConnectionState, HerdrHub } from '../hub/herdrHub';
+import { htmlLang, webviewI18nJson } from '../i18n';
 import { applySettingsPatch, loadSettingsSnapshot } from './settingsIO';
 import type { SettingsSectionId } from './settingsSchema';
 
-const WEBVIEW_ASSET_VERSION = '2';
+const WEBVIEW_ASSET_VERSION = '3';
 const DOC_URL = 'https://github.com/lucacicii/herdr-bridge#readme';
 const ISSUES_URL = 'https://github.com/lucacicii/herdr-bridge/issues';
 
@@ -620,6 +621,8 @@ export class SettingsPanelController implements vscode.Disposable {
       .readFileSync(htmlPath, 'utf8')
       .replaceAll('{{cspSource}}', webview.cspSource)
       .replaceAll('{{nonce}}', nonce)
+      .replaceAll('{{lang}}', htmlLang())
+      .replaceAll('{{i18nScript}}', `<script nonce="${nonce}">window.__HERDR_I18N__ = ${webviewI18nJson()};</script>`)
       .replaceAll('{{styleUri}}', `${styleUri.toString()}?v=${WEBVIEW_ASSET_VERSION}`)
       .replaceAll('{{scriptUri}}', `${scriptUri.toString()}?v=${WEBVIEW_ASSET_VERSION}`);
   }

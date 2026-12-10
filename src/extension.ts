@@ -13,6 +13,7 @@ import { sendSelectionToActiveTerminal } from './commands/editorRefs';
 import { findHcBinary } from './hc/detector';
 import type { HcTerminal, HerdrSpace } from './hc/types';
 import { isLocalHerdrAcpTerminal } from './hub/acpTerminal';
+import { initI18n } from './i18n';
 import { HerdrHub } from './hub/herdrHub';
 import {
   getEffectiveAgentState,
@@ -79,6 +80,7 @@ function resolveTerminalFromArg(hub: HerdrHub, arg: unknown): HcTerminal | undef
 }
 
 export async function activate(context: vscode.ExtensionContext): Promise<HerdrBridgeApi> {
+  initI18n();
   const hub = new HerdrHub(getConfiguredSocketPath());
   const arpResolver = new ArpSessionResolver();
   arpResolver.setTerminalSource(() => hub.getTerminals());

@@ -50,13 +50,16 @@ assert.match(changelog, /keepachangelog\.com/, 'CHANGELOG.md must reference Keep
 
 const english = versionHeadings(sectionBody(changelog, 'English'), 'English');
 const chinese = versionHeadings(sectionBody(changelog, '简体中文'), '简体中文');
+const japanese = versionHeadings(sectionBody(changelog, '日本語'), '日本語');
 
 assert.ok(english.length > 0, 'English section is empty');
 assert.deepEqual(chinese, english, 'English and 简体中文 must list the same versions in the same order');
+assert.deepEqual(japanese, english, 'English and 日本語 must list the same versions in the same order');
 
 for (const [label, versions] of [
   ['English', english],
   ['简体中文', chinese],
+  ['日本語', japanese],
 ]) {
   assert.equal(
     new Set(versions).size,
@@ -99,7 +102,7 @@ if (Array.isArray(files)) {
   );
 }
 
-for (const heading of ['English', '中文']) {
+for (const heading of ['English', '中文', '日本語']) {
   assert.match(
     sectionBody(readme, heading),
     /\(CHANGELOG\.md\)/,
@@ -115,5 +118,7 @@ assert.ok(englishNotes.trim().length > 0, 'release-notes.mjs produced no English
 assert.doesNotMatch(englishNotes, /^### /m, 'English notes must not include the version heading');
 const chineseNotes = execFileSync(process.execPath, [notesScript, '--lang', 'zh'], { encoding: 'utf8' });
 assert.match(chineseNotes, /[\u4e00-\u9fff]/, 'release-notes.mjs produced no Chinese notes');
+const japaneseNotes = execFileSync(process.execPath, [notesScript, '--lang', 'ja'], { encoding: 'utf8' });
+assert.match(japaneseNotes, /[\u3040-\u30ff]/, 'release-notes.mjs produced no Japanese notes');
 
-console.log(`CHANGELOG contract passed (v${pkg.version}, ${english.length} releases, EN + 简体中文).`);
+console.log(`CHANGELOG contract passed (v${pkg.version}, ${english.length} releases, EN + 简体中文 + 日本語).`);

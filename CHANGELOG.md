@@ -1,6 +1,6 @@
 # Changelog
 
-Languages: [English](#english) | [简体中文](#简体中文)
+Languages: [English](#english) | [简体中文](#简体中文) | [日本語](#日本語)
 
 This file is used for VS Code Marketplace / Open VSX release notes and follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
@@ -9,6 +9,12 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 ## English
 
 ### [Unreleased]
+
+### [0.7.1]
+
+#### Added
+
+- **English / 简体中文 / 日本語 UI**: the Extension Host, sidebar, Settings form, and Command Palette now follow the VS Code display language through `src/i18n/` and `package.nls*.json`; English remains the fallback for untranslated keys.
 
 #### Changed
 
@@ -126,6 +132,12 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 
 ### [Unreleased]
 
+### [0.7.1]
+
+#### 新增
+
+- **English / 简体中文 / 日本語 界面**：扩展宿主、侧边栏、设置面板与命令面板跟随 VS Code 显示语言，文案集中在 `src/i18n/` 与 `package.nls*.json`；未翻译的键回退英文。
+
 #### 变更
 
 - **`install:local` 只安装到 VS Code**：本地安装脚本固定使用 `--editors=code --require-all`，找不到 `code` CLI 时直接报错；Antigravity IDE 仍可用 `install:local-antigravity`。
@@ -237,3 +249,125 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 #### 新增
 
 - 首个版本：连接 `hc` 守护进程、监控 Agent 会话状态、Native / XTerm Webview 双模式附着 PTY、同步 Herdr Spaces，并支持从编辑器发送 `@path#L` 代码引用。
+
+## 日本語
+
+### [Unreleased]
+
+### [0.7.1]
+
+#### 追加
+
+- **English / 简体中文 / 日本語 UI**：拡張機能ホスト、サイドバー、設定フォーム、コマンドパレットが VS Code の表示言語に追従します（`src/i18n/` と `package.nls*.json`）。未翻訳のキーは英語にフォールバックします。
+
+#### 変更
+
+- **`install:local` は VS Code のみに導入**：ローカル導入スクリプトは常に `--editors=code --require-all` で実行し、`code` CLI が無い場合は明確に失敗します。Antigravity IDE へは `install:local-antigravity` で引き続き導入できます。
+
+### [0.7.0]
+
+#### 削除
+
+- **旧サイドバー TreeView の削除**：`Sessions`、`Status`、`Terminals` の 3 つの TreeProvider（約 550 行）と manifest 宣言を削除しました。サイドバーは統合された **Herdr Bridge** Webview パネルのみになりました。
+
+### [0.6.5]
+
+#### 修正
+
+- **ACP ターミナルの権威メタデータ**：`src/hub/acpTerminal.ts` を追加し、ACP ターミナルが実際のセッションメタデータを解決するようにしました（単なるターミナル扱いを廃）。
+- **ACP セッションを ACP ビューで開く**：プレビューや再開時に、生のターミナルではなく ACP ビューに遷移します。
+
+### [0.6.4]
+
+#### 修正
+
+- **`herdr.seen` 既読状態の双方向同期**：VS Code と `Herdr.app` の間で既読／未読を双方向同期します（`src/hub/sessionState.ts`）。一方でクリアすると他方のバッジも消えます。
+
+### [0.6.3]
+
+#### 変更
+
+- **Marketplace / Open VSX メタデータ**：キーワード、説明、二言語 README 構成（英語先頭）を刷新し、発見性を改善しました。
+
+### [0.6.2]
+
+#### 追加
+
+- **動的セッションバインドとターミナルタイトル同期**：`src/hub/dynamicSessionTracker.ts` を追加しました。各ターミナルで実際に動いているセッション（OMP TTY レコード、Claude Code の PID セッションファイル、`agy`/`codex`/`pi` の開いているファイルハンドルと `/new` ベースライン）を解決し、サイドバー行・Native タブ・XTerm Webview タイトルを同期します。新規ターミナルや `/new`・`/clear` リセットにも追従します。
+
+### [0.6.1]
+
+#### 修正
+
+- サイドバーヘッダーの設定アイコンを鮮明な cog SVG に差し替えました。
+
+### [0.6.0]
+
+#### 追加
+
+- **リモート SSH マシン管理**：`~/.ssh/config`（`src/hc/sshConfig.ts`）を読み、サイドバーでサーバーごとにグループ化します。追加／接続／ログインと、リモートホスト上の永続ターミナルやリモート Space の起動に対応しました。
+- **Machines 設定セクション**：エディタ内の設定ページでホストを管理できます。
+
+### [0.5.0]
+
+#### 追加
+
+- **カスタマイズ可能なコンテキストメニュー**：`herdrBridge.terminalMenu.mainActions` / `itemOrder` と `herdrBridge.spaceMenu.mainActions` / `itemOrder` で、Show More の外に出すターミナル／Space アクションとその順序を制御できます。
+- **Webview 設定ページ**：パネル内から全 `herdrBridge.*` 設定を読み書きできます（`settingsSchema.ts` / `settingsIO.ts` / `settingsPanel.ts`）。
+
+### [0.4.0]
+
+#### 追加
+
+- **統合サイドバー WebviewView パネル**（`sidebarWebviewProvider.ts`）：OMP、Claude Code、Antigravity、Codex、Pi、Grok、OpenCode、Prime のアイコンを表示し、Needs You / Working / Done / Idle でグループ化します。
+- **ローカル導入スクリプト**：`scripts/install-local.mjs` で対応エディタへ 1 コマンドで導入できます。
+
+### [0.3.0]
+
+#### 修正
+
+- **ARP セッション解決**：`resolveForTerminal` と `invokeArpActionForTerminal` は provider + id の完全一致を要求し、cwd・タイトル・`updatedAt` からの推測を廃止しました。
+- **Space 割り当て**：`herdr.space` + workspace ラベルの 1 回書き込みに統一しました。`runAndOpen` は割り当てが実際に成功した場合のみ `spaceId` を返します。
+- **Link/Unlink の委譲**：Agent Resume Panel の `linkSessionToTerminal` / `unlinkSessionFromTerminal` を呼び出すようにし、「ターミナルが別セッションを実行中」の競合ガードを維持しました。
+
+### [0.2.3]
+
+#### 修正
+
+- `Herdr.app` ウィンドウが閉じている場合、Space 解決は `herdr.space` ラベルにフォールバックします。
+
+### [0.2.2]
+
+#### 修正
+
+- ウィンドウ再読み込み後にゴーストターミナルが現れなくなりました。
+- ターミナル接続完了前の初期 TUI 出力を破棄せずバッファリングするようにしました。
+
+### [0.2.1]
+
+#### 修正
+
+- `terminal.run` RPC の前にターミナル名をサニタイズします。
+
+### [0.2.0]
+
+#### 追加
+
+- **Agent Resume Panel 連携**：動的セッションタイトル同期、ターミナルの Preview / Note / GTD アクション、手動 Link / Unlink に対応しました。
+- 再読み込み後の永続ターミナル復元と、`killTerminal` 時のウィンドウ処理を修正しました。
+
+#### 変更
+
+- 拡張機能名を `herdr-core-bridge` / **Herdr Core Bridge** に変更し、カテゴリを `AI` / `Other`（Marketplace の有効値）に設定しました。
+
+### [0.1.1]
+
+#### 修正
+
+- `resources/activity-icon.svg` で Activity Bar アイコンのキャッシュを更新し、アイコンを Herdr Bridge ロゴに合わせました。
+
+### [0.1.0]
+
+#### 追加
+
+- 初回リリース：`hc` デーモンへの接続、エージェントセッション状態の監視、Native / XTerm Webview での PTY 接続、Herdr Spaces の同期、エディタからの `@path#L` 参照送信に対応しました。
