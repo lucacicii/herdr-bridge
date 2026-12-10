@@ -67,7 +67,7 @@
     "watch": "node esbuild.mjs --watch",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.webview.json --noEmit",
     "notes": "node scripts/release-notes.mjs",
-    "test": "node scripts/config-contract.test.mjs && node scripts/changelog-contract.test.mjs && node scripts/i18n-contract.test.mjs && node scripts/sidebar-menu-and-settings.test.mjs && node scripts/machines.test.mjs && node scripts/dynamic-session.test.mjs",
+    "test": "node scripts/config-contract.test.mjs && node scripts/changelog-contract.test.mjs && node scripts/i18n-contract.test.mjs && node scripts/sidebar-menu-and-settings.test.mjs && node scripts/machines.test.mjs && node scripts/dynamic-session.test.mjs && node scripts/no-agent-text.test.mjs",
     "release": "node scripts/release.mjs",
     "smoke:hc": "node scripts/smoke-hc.mjs",
     "package": "pnpm run build && node scripts/package-vsix.mjs",
