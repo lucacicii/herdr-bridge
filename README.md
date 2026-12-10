@@ -87,9 +87,10 @@ pnpm run build
 pnpm run smoke:hc
 pnpm run package
 pnpm run verify:publish
+pnpm run release <version>
 ```
 
-Press `F5` in VS Code inside this folder to launch the Extension Development Host.
+Releases go through `pnpm run release <version>` (or `patch` / `minor` / `major`): it bumps the version, moves the `[Unreleased]` CHANGELOG entries under the new heading in all three languages, runs the checks, commits, tags and pushes, then waits for the GitHub Actions release workflow and verifies the VS Code Marketplace, Open VSX and the GitHub Release. Use `--dry-run` to preview. Press `F5` in VS Code inside this folder to launch the Extension Development Host.
 
 ---
 
@@ -149,9 +150,10 @@ pnpm run build
 pnpm run smoke:hc
 pnpm run package
 pnpm run verify:publish
+pnpm run release <version>
 ```
 
-在 VS Code 中打开本项目目录，直接按 `F5` 即可启动 Extension Development Host 进行调试。
+发版执行 `pnpm run release <版本号>`（或 `patch` / `minor` / `major`）：自动改版本号、把三语 `[Unreleased]` 内容落到新版本标题下、跑检查、提交、打 tag 推送，然后等待 GitHub Actions 发版流程并核对 VS Code Marketplace、Open VSX 与 GitHub Release；加 `--dry-run` 可只预览。在 VS Code 中打开本项目目录，直接按 `F5` 即可启动 Extension Development Host 进行调试。
 
 ---
 
@@ -211,6 +213,7 @@ pnpm run build
 pnpm run smoke:hc
 pnpm run package
 pnpm run verify:publish
+pnpm run release <version>
 ```
 
-VS Code でこのフォルダを開き `F5` を押すと Extension Development Host が起動します。
+リリースは `pnpm run release <version>`（または `patch` / `minor` / `major`）で実行します。バージョン更新、3 言語の `[Unreleased]` を新しい見出しへ移動、各種チェック、コミット、タグ作成とプッシュを行い、GitHub Actions のリリースワークフロー完了を待って VS Code Marketplace / Open VSX / GitHub Release を検証します。`--dry-run` で事前確認できます。VS Code でこのフォルダを開き `F5` を押すと Extension Development Host が起動します。
