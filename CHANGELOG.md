@@ -10,6 +10,10 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 
 ### [Unreleased]
 
+#### Added
+
+- **Language override setting**: `herdrBridge.language` (`auto`, `en`, `zh-cn`, `ja`) overrides the editor display language; an open sidebar and the Settings panel re-render immediately, without reloading the window.
+
 ### [0.7.2]
 
 #### Added
@@ -138,6 +142,10 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 
 ### [Unreleased]
 
+#### 新增
+
+- **界面语言覆盖设置**：`herdrBridge.language`（`auto`、`en`、`zh-cn`、`ja`）可覆盖编辑器显示语言；修改后已打开的侧边栏与设置面板立即重建，无需重载窗口。
+
 ### [0.7.2]
 
 #### 新增
@@ -265,6 +273,10 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 ## 日本語
 
 ### [Unreleased]
+
+#### 追加
+
+- **UI 言語の上書き設定**：`herdrBridge.language`（`auto`、`en`、`zh-cn`、`ja`）でエディタの表示言語を上書きできます。変更すると開いているサイドバーと設定パネルはウィンドウを再読み込みせずに再描画されます。
 
 ### [0.7.2]
 

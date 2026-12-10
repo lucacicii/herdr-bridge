@@ -42,5 +42,6 @@
   "herdrBridge.config.terminalMode.enum.0": "Mode A: VS Code Native Pseudoterminal (best shortcut & layout integration)",
   "herdrBridge.config.terminalMode.enum.1": "Mode B: Embedded xterm.js Webview (exact shared PTY dimensions, focus tracking & drag-drop @path)",
   "herdrBridge.configuration.title": "Herdr Bridge",
-  "herdrBridge.view.panel.name": "Herdr Bridge"
+  "herdrBridge.view.panel.name": "Herdr Bridge",
+  "herdrBridge.config.language": "Extension UI language. `auto` follows the VS Code display language; `en`, `zh-cn` and `ja` override it."
 }

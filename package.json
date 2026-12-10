@@ -101,6 +101,17 @@
     "configuration": {
       "title": "%herdrBridge.configuration.title%",
       "properties": {
+        "herdrBridge.language": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "en",
+            "zh-cn",
+            "ja"
+          ],
+          "default": "auto",
+          "description": "%herdrBridge.config.language%"
+        },
         "herdrBridge.socketPath": {
           "type": "string",
           "default": "",

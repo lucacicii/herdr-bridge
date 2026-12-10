@@ -207,6 +207,13 @@ export class SidebarWebviewProvider implements vscode.WebviewViewProvider, vscod
     }, delayMs);
   }
 
+  /** Re-renders the open sidebar after `herdrBridge.language` changes, so markup and dictionary match. */
+  reloadForLocaleChange(): void {
+    if (this.view) {
+      this.view.webview.html = this.buildHtml(this.view.webview);
+    }
+  }
+
   resolveWebviewView(webviewView: vscode.WebviewView): void {
     this.view = webviewView;
     webviewView.badge = this.badge;

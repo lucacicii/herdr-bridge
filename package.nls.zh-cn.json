@@ -42,5 +42,6 @@
   "herdrBridge.config.terminalMode.enum.0": "模式 A：VS Code 原生伪终端（快捷键与布局集成最佳）",
   "herdrBridge.config.terminalMode.enum.1": "模式 B：内嵌 xterm.js Webview（精确共享 PTY 尺寸、焦点跟踪与拖放 @path）",
   "herdrBridge.configuration.title": "Herdr Bridge",
-  "herdrBridge.view.panel.name": "Herdr Bridge"
+  "herdrBridge.view.panel.name": "Herdr Bridge",
+  "herdrBridge.config.language": "扩展界面语言。`auto` 跟随 VS Code 的显示语言；`en`、`zh-cn`、`ja` 可覆盖它。"
 }

@@ -1,20 +1,18 @@
 import * as vscode from 'vscode';
-import { DICTIONARY, LOCALE_LABELS, type Locale } from './messages';
+import {
+  DICTIONARY,
+  LOCALE_LABELS,
+  normalizeLanguagePreference,
+  resolveDisplayLocale,
+  resolvePreferredLocale,
+  type Locale,
+} from './messages';
 
 export type { Locale };
-export { LOCALE_LABELS };
+export { LOCALE_LABELS, normalizeLanguagePreference, resolvePreferredLocale };
 
-/** Maps a VS Code display language (e.g. `zh-cn`, `ja`, `en`) to a bunded locale. */
-export function resolveLocale(raw: string | undefined): Locale {
-  const value = (raw ?? '').toLowerCase();
-  if (value.startsWith('zh')) {
-    return 'zh-cn';
-  }
-  if (value.startsWith('ja')) {
-    return 'ja';
-  }
-  return 'en';
-}
+/** Maps a VS Code display language (e.g. `zh-cn`, `ja`, `en`) to a bundled locale. */
+export const resolveLocale = resolveDisplayLocale;
 
 /** Replaces `{0}`, `{1}`, … in a translated string. */
 export function formatMessage(template: string, args: ReadonlyArray<string | number>): string {
@@ -39,8 +37,13 @@ export function translate(
 
 let currentLocale: Locale = 'en';
 
+/** Reads the `herdrBridge.language` override; `auto` follows the editor. */
+export function getLanguagePreference(): string {
+  return vscode.workspace.getConfiguration('herdrBridge').get<string>('language', 'auto');
+}
+
 export function initI18n(): Locale {
-  currentLocale = resolveLocale(vscode.env.language);
+  currentLocale = resolvePreferredLocale(getLanguagePreference(), vscode.env.language);
   return currentLocale;
 }
 

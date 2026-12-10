@@ -61,11 +61,12 @@ Release notes live in [CHANGELOG.md](CHANGELOG.md).
 - `herdrBridge.socketPath`: Custom `hc` Unix socket path (defaults to `HC_SOCKET` or `~/.local/state/herdr-core/default/default.sock`).
 - `herdrBridge.autoStartDaemon`: Automatically start `hc server start` when installed (default `true`).
 - `herdrBridge.historyLines`: Scrollback history lines requested on attach (default `1000`).
+- `herdrBridge.language`: Extension UI language (`"auto"` follows the VS Code display language; `"en"`, `"zh-cn"`, `"ja"` override it).
 - `herdrBridge.notifications`: Agent session transition notifications (`"all"`, `"attentionOnly"`, or `"off"`).
 
 ### Localization
 
-The extension UI follows the VS Code display language. English, 简体中文, and 日本語 strings live in `src/i18n/messages.ts` (Extension Host UI, sidebar, Settings form) and `package.nls*.json` (Command Palette titles and setting descriptions). Switch with **Configure Display Language** (`zh-cn` or `ja`) and reload the window.
+The extension UI follows the VS Code display language. English, 简体中文, and 日本語 strings live in `src/i18n/messages.ts` (Extension Host UI, sidebar, Settings form) and `package.nls*.json` (Command Palette titles and setting descriptions). The `herdrBridge.language` setting (`auto`, `en`, `zh-cn`, `ja`) overrides the display language; changing it re-renders the open sidebar and Settings panel without a reload. With `auto`, switch with **Configure Display Language** (`zh-cn` or `ja`) and reload the window.
 
 ### FAQ
 
@@ -131,11 +132,12 @@ Press `F5` in VS Code inside this folder to launch the Extension Development Hos
 - `herdrBridge.socketPath`：自定义 `hc` Unix Socket 路径（默认读取 `HC_SOCKET` 或 `~/.local/state/herdr-core/default/default.sock`）。
 - `herdrBridge.autoStartDaemon`：当本地已安装 `hc` 时自动执行 `hc server start`（默认 `true`）。
 - `herdrBridge.historyLines`：附着终端时拉取的历史回滚行数（默认 `1000`）。
+- `herdrBridge.language`：扩展界面语言（`"auto"` 跟随 VS Code 显示语言；`"en"`、`"zh-cn"`、`"ja"` 覆盖它）。
 - `herdrBridge.notifications`：Agent 会话状态变化通知级别（`"all"`、`"attentionOnly"` 或 `"off"`）。
 
 ### 多语言
 
-扩展界面跟随 VS Code 显示语言：English、简体中文、日本語 三种文案分别维护在 `src/i18n/messages.ts`（扩展宿主 UI、侧边栏、设置面板）与 `package.nls*.json`（命令面板标题、设置项描述）。通过「Configure Display Language」切换到 `zh-cn` 或 `ja` 后重载窗口生效。
+扩展界面跟随 VS Code 显示语言：English、简体中文、日本語 三种文案分别维护在 `src/i18n/messages.ts`（扩展宿主 UI、侧边栏、设置面板）与 `package.nls*.json`（命令面板标题、设置项描述）。设置项 `herdrBridge.language`（`auto`、`en`、`zh-cn`、`ja`）可覆盖显示语言，修改后已打开的侧边栏与设置面板会立即重建，无需重载窗口；保持 `auto` 时按「Configure Display Language」切换到 `zh-cn` 或 `ja` 并重载窗口生效。
 
 ### 本地开发
 
@@ -192,11 +194,12 @@ pnpm run verify:publish
 - `herdrBridge.socketPath`：`hc` の Unix ソケットパス（既定では `HC_SOCKET` または `~/.local/state/herdr-core/default/default.sock`）。
 - `herdrBridge.autoStartDaemon`：インストール時に `hc server start` を自動実行します（既定 `true`）。
 - `herdrBridge.historyLines`：接続時に取得するスクロールバック行数（既定 `1000`）。
+- `herdrBridge.language`：拡張機能の UI 言語（`"auto"` は VS Code の表示言語に従い、`"en"`・`"zh-cn"`・`"ja"` で上書き）。
 - `herdrBridge.notifications`：エージェントセッション状態の遷移通知（`"all"`、`"attentionOnly"`、`"off"`）。
 
 ### 多言語
 
-拡張機能の UI は VS Code の表示言語に追従します。English、简体中文、日本語 の文言は `src/i18n/messages.ts`（拡張機能ホスト UI、サイドバー、設定フォーム）と `package.nls*.json`（コマンドパレットのタイトル、設定項目の説明）で管理しています。**Configure Display Language** で `zh-cn` または `ja` に切り替えてからウィンドウを再読み込みしてください。
+拡張機能の UI は VS Code の表示言語に追従します。English、简体中文、日本語 の文言は `src/i18n/messages.ts`（拡張機能ホスト UI、サイドバー、設定フォーム）と `package.nls*.json`（コマンドパレットのタイトル、設定項目の説明）で管理しています。設定 `herdrBridge.language`（`auto`、`en`、`zh-cn`、`ja`）で表示言語を上書きできます。変更すると開いているサイドバーと設定パネルは再読み込みなしで再描画されます。`auto` の場合は **Configure Display Language** で `zh-cn` または `ja` に切り替えてからウィンドウを再読み込みしてください。
 
 ### 開発
 

@@ -66,6 +66,20 @@ for (const [key, value] of Object.entries(bundles.en)) {
   assert.equal(placeholders(entry[1]), placeholders(value), `Japanese placeholders of ${key}`);
 }
 
+// `herdrBridge.language` resolves explicit overrides first and `auto` from the editor.
+const { normalizeLanguagePreference, resolvePreferredLocale } = await loadModule(
+  path.join('src', 'i18n', 'messages.ts')
+);
+assert.equal(resolvePreferredLocale('auto', 'zh-cn'), 'zh-cn', 'auto follows the display language');
+assert.equal(resolvePreferredLocale('auto', 'zh-TW'), 'zh-cn', 'auto maps any zh variant');
+assert.equal(resolvePreferredLocale('auto', 'ja'), 'ja', 'auto maps ja');
+assert.equal(resolvePreferredLocale('en', 'ja'), 'en', 'explicit en overrides the display language');
+assert.equal(resolvePreferredLocale('zh-cn', 'en'), 'zh-cn', 'explicit zh-cn overrides English editors');
+assert.equal(resolvePreferredLocale('JA', 'en'), 'ja', 'preference matching is case-insensitive');
+assert.equal(resolvePreferredLocale('fr', 'ja'), 'ja', 'unknown preference falls back to auto');
+assert.equal(resolvePreferredLocale(undefined, undefined), 'en', 'no preference and no language is English');
+assert.equal(normalizeLanguagePreference(' ko '), 'auto', 'unsupported languages normalize to auto');
+
 // Every dictionary entry is a two-element [zh, ja] pair.
 for (const [source, entry] of Object.entries(DICTIONARY)) {
   assert.ok(Array.isArray(entry) && entry.length === 2, `messages.ts entry for "${source}" is [zh, ja]`);

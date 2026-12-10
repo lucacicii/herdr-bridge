@@ -11,11 +11,11 @@ import {
 } from '../hc/sshConfig';
 import type { HcMachineView } from '../hc/types';
 import type { ConnectionState, HerdrHub } from '../hub/herdrHub';
-import { htmlLang, webviewI18nJson } from '../i18n';
+import { htmlLang, t, webviewI18nJson } from '../i18n';
 import { applySettingsPatch, loadSettingsSnapshot } from './settingsIO';
 import type { SettingsSectionId } from './settingsSchema';
 
-const WEBVIEW_ASSET_VERSION = '3';
+const WEBVIEW_ASSET_VERSION = '4';
 const DOC_URL = 'https://github.com/lucacicii/herdr-bridge#readme';
 const ISSUES_URL = 'https://github.com/lucacicii/herdr-bridge/issues';
 
@@ -115,7 +115,7 @@ export class SettingsPanelController implements vscode.Disposable {
 
     const panel = vscode.window.createWebviewPanel(
       SettingsPanelController.viewType,
-      'Herdr Bridge Settings',
+      t('Herdr Bridge Settings'),
       column,
       {
         enableScripts: true,
@@ -133,12 +133,22 @@ export class SettingsPanelController implements vscode.Disposable {
       return;
     }
 
-    panel.title = 'Herdr Bridge Settings';
+    panel.title = t('Herdr Bridge Settings');
     panel.webview.options = {
       enableScripts: true,
       localResourceRoots: [vscode.Uri.joinPath(this.deps.context.extensionUri, 'media')],
     };
     await this.attachPanel(panel);
+  }
+
+  /** Rebuilds the settings document so static copy and `window.__HERDR_I18N__` follow the new locale. */
+  async reloadForLocaleChange(): Promise<void> {
+    if (!this.panel) {
+      return;
+    }
+    this.panel.title = t('Herdr Bridge Settings');
+    this.panel.webview.html = this.buildHtml(this.panel.webview);
+    await this.sendInit();
   }
 
   async refreshFromExternalConfigChange(): Promise<void> {

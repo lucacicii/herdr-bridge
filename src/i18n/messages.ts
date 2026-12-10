@@ -4,6 +4,36 @@
 
 export type Locale = 'en' | 'zh-cn' | 'ja';
 
+/** Value of `herdrBridge.language`: `auto` follows VS Code, the rest override it. */
+export type LanguagePreference = 'auto' | Locale;
+
+/** Maps a VS Code display language (e.g. `zh-cn`, `ja`, `en`) to a bundled locale. */
+export function resolveDisplayLocale(raw: string | undefined): Locale {
+  const value = (raw ?? '').toLowerCase();
+  if (value.startsWith('zh')) {
+    return 'zh-cn';
+  }
+  if (value.startsWith('ja')) {
+    return 'ja';
+  }
+  return 'en';
+}
+
+/** Normalizes a stored `herdrBridge.language` value; unknown values fall back to `auto`. */
+export function normalizeLanguagePreference(raw: string | undefined): LanguagePreference {
+  const value = (raw ?? '').trim().toLowerCase();
+  return value === 'en' || value === 'zh-cn' || value === 'ja' ? value : 'auto';
+}
+
+/** Explicit preference wins; `auto` defers to the editor display language. */
+export function resolvePreferredLocale(
+  preference: string | undefined,
+  displayLanguage: string | undefined
+): Locale {
+  const normalized = normalizeLanguagePreference(preference);
+  return normalized === 'auto' ? resolveDisplayLocale(displayLanguage) : normalized;
+}
+
 export const LOCALE_LABELS: Record<Locale, string> = {
   en: 'English',
   'zh-cn': '简体中文',
@@ -519,6 +549,12 @@ export const DICTIONARY: Record<string, [zh: string, ja: string]> = {
     '如果已安装 hc 且默认套接字未运行，则自动启动本地 hc 守护进程。',
     'hc がインストールされていて既定のソケットが稼働していない場合、ローカルの hc デーモンを自動起動します。',
   ],
+  'Language': ['语言', '言語'],
+  'Extension UI language. `auto` follows the VS Code display language; `en`, `zh-cn` and `ja` override it.': [
+    '扩展界面语言。`auto` 跟随 VS Code 的显示语言；`en`、`zh-cn`、`ja` 可覆盖它。',
+    '拡張機能の UI 言語。`auto` は VS Code の表示言語に従い、`en`・`zh-cn`・`ja` で上書きできます。',
+  ],
+  'Auto (Follow VS Code)': ['自动（跟随 VS Code）', '自動（VS Code に従う）'],
   'General': ['常规', '一般'],
   'Terminal': ['终端', 'ターミナル'],
   'Connection': ['连接', '接続'],

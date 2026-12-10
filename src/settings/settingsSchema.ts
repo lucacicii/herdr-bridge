@@ -36,6 +36,21 @@ export function getSettingSections(): SettingSection[] {
       description: 'Agent session notifications.',
       fields: [
         {
+          key: 'language',
+          label: 'Language',
+          description:
+            'Extension UI language. `auto` follows the VS Code display language; `en`, `zh-cn` and `ja` override it.',
+          type: 'enum',
+          default: 'auto',
+          enum: ['auto', 'en', 'zh-cn', 'ja'],
+          enumLabels: {
+            auto: 'Auto (Follow VS Code)',
+            en: 'English',
+            'zh-cn': '简体中文',
+            ja: '日本語',
+          },
+        },
+        {
           key: 'notifications',
           label: 'Session Notifications',
           description: 'Notification level for Herdr agent session state transitions.',

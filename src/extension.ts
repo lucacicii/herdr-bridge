@@ -187,6 +187,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
 
   context.subscriptions.push(
     vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration('herdrBridge.language')) {
+        initI18n();
+        statusBar.update();
+        sidebarProvider.reloadForLocaleChange();
+        void settingsPanel.reloadForLocaleChange();
+      }
       if (e.affectsConfiguration('herdrBridge.socketPath')) {
         hub.setSocketPath(getConfiguredSocketPath());
       }

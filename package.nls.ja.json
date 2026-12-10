@@ -42,5 +42,6 @@
   "herdrBridge.config.terminalMode.enum.0": "モード A：VS Code ネイティブ疑似ターミナル（ショートカットとレイアウトの統合に最適）",
   "herdrBridge.config.terminalMode.enum.1": "モード B：埋め込み xterm.js Webview（PTY サイズを正確に共有、フォーカス追跡と @path ドラッグ＆ドロップ）",
   "herdrBridge.configuration.title": "Herdr Bridge",
-  "herdrBridge.view.panel.name": "Herdr Bridge"
+  "herdrBridge.view.panel.name": "Herdr Bridge",
+  "herdrBridge.config.language": "拡張機能の UI 言語。`auto` は VS Code の表示言語に従い、`en`・`zh-cn`・`ja` で上書きできます。"
 }
