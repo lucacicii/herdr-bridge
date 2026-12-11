@@ -307,10 +307,16 @@ const TERMINAL_BADGES = {
   unlinkFromArpSession: 'ARP · Linked',
 };
 
-const SPACE_ORDER = ['newTerminalInSpace', 'openSpaceFolder', 'renameSpace'];
-const SPACE_DEFAULT_MAIN = ['newTerminalInSpace', 'openSpaceFolder'];
+const SPACE_ORDER = [
+  'newTerminalInSpace',
+  'clearIdleSessions',
+  'openSpaceFolder',
+  'renameSpace',
+];
+const SPACE_DEFAULT_MAIN = ['newTerminalInSpace', 'clearIdleSessions', 'openSpaceFolder'];
 const SPACE_LABELS = {
   newTerminalInSpace: 'New Terminal in Space',
+  clearIdleSessions: 'Clear Idle Sessions',
   openSpaceFolder: 'Open Space Folder in New Window',
   renameSpace: 'Rename Space',
 };
@@ -326,6 +332,7 @@ function makeSidebarState({
   spaceItemOrder = SPACE_ORDER,
   spaces = [],
   unassignedTerminals = [],
+  clearableTotal = 0,
 } = {}) {
   return {
     type: 'state',
@@ -354,6 +361,7 @@ function makeSidebarState({
       herdrApp: { installed: true },
     },
     spacesTab: {
+      clearableTotal,
       spaces,
       unassigned: {
         count: unassignedTerminals.length,
@@ -391,6 +399,7 @@ function makeSpace(overrides = {}) {
     folder: '/tmp/github',
     folderLabel: '',
     terminalCount: 1,
+    clearableCount: 0,
     expanded: true,
     tooltip: 'GitHub',
     terminals: [makeTerminal()],
@@ -666,6 +675,68 @@ function rowHoverButtonLabels(row) {
   assert.ok(
     h.postedMessages.some((m) => m.type === 'toolbarAction' && m.action === 'openSettings'),
     'clicking settings button should post openSettings'
+  );
+}
+
+// 6b. Clear Idle Sessions: toolbar count/disabled state and Space row action
+{
+  const h = createSidebarHarness();
+  h.sendMessage(
+    makeSidebarState({
+      clearableTotal: 2,
+      spaces: [makeSpace({ clearableCount: 2 })],
+    })
+  );
+
+  const clearBtn = h.elements
+    .get('toolbar-row')
+    .querySelectorAll('.icon-btn')
+    .find((btn) => btn.getAttribute('aria-label') === 'Clear Idle Sessions (2)');
+  assert.ok(clearBtn, 'toolbar clear button should show the idle count');
+  assert.equal(clearBtn.disabled, false, 'toolbar clear button enables when idle sessions exist');
+  clearBtn.dispatchEvent('click');
+  assert.ok(
+    h.postedMessages.some(
+      (m) => m.type === 'toolbarAction' && m.action === 'clearIdleSessions'
+    ),
+    'toolbar clear button should post clearIdleSessions'
+  );
+
+  const row = findRowByLabel(h.elements.get('tree-root'), 'GitHub');
+  assert.deepEqual(rowHoverButtonLabels(row), [
+    'New Terminal in Space',
+    'Clear Idle Sessions',
+    'Open Space Folder in New Window',
+    'More actions',
+  ]);
+  const rowClear = row
+    .querySelectorAll('.row-action-btn')
+    .find((btn) => btn.getAttribute('aria-label') === 'Clear Idle Sessions');
+  assert.ok(rowClear, 'space row should expose the clear action');
+  rowClear.dispatchEvent('click');
+  assert.deepEqual(
+    h.postedMessages.find((m) => m.type === 'spaceAction' && m.action === 'clearIdleSessions'),
+    { type: 'spaceAction', action: 'clearIdleSessions', spaceId: 'sp1' }
+  );
+}
+{
+  const h = createSidebarHarness();
+  h.sendMessage(
+    makeSidebarState({ clearableTotal: 0, spaces: [makeSpace({ clearableCount: 0 })] })
+  );
+
+  const clearBtn = h.elements
+    .get('toolbar-row')
+    .querySelectorAll('.icon-btn')
+    .find((btn) => btn.getAttribute('aria-label') === 'Clear Idle Sessions');
+  assert.ok(clearBtn, 'toolbar clear button stays visible without a count');
+  assert.equal(clearBtn.disabled, true, 'toolbar clear button is disabled with no idle sessions');
+
+  const row = findRowByLabel(h.elements.get('tree-root'), 'GitHub');
+  assert.deepEqual(
+    rowHoverButtonLabels(row),
+    ['New Terminal in Space', 'Open Space Folder in New Window', 'More actions'],
+    'space row hides the clear action when the space has no idle sessions'
   );
 }
 

@@ -4,6 +4,7 @@
   "herdrBridge.agent.startFailed": "启动智能体失败：{0}",
   "herdrBridge.command.addMachine": "Herdr Bridge：添加机器",
   "herdrBridge.command.adoptTerminalToSpace": "接纳到空间…",
+  "herdrBridge.command.clearIdleSessions": "清除空闲会话",
   "herdrBridge.command.configureSpaceMenu": "自定义空间菜单",
   "herdrBridge.command.configureTerminalMenu": "自定义终端菜单",
   "herdrBridge.command.installCore": "Herdr Bridge：安装 herdr-core（hc）",

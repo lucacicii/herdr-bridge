@@ -1,20 +1,27 @@
 import * as vscode from 'vscode';
 
-export type SpaceMenuAction = 'newTerminalInSpace' | 'openSpaceFolder' | 'renameSpace';
+export type SpaceMenuAction =
+  | 'newTerminalInSpace'
+  | 'clearIdleSessions'
+  | 'openSpaceFolder'
+  | 'renameSpace';
 
 export const ALL_SPACE_MENU_ACTIONS: SpaceMenuAction[] = [
   'newTerminalInSpace',
+  'clearIdleSessions',
   'openSpaceFolder',
   'renameSpace',
 ];
 
 export const DEFAULT_MAIN_SPACE_ACTIONS: SpaceMenuAction[] = [
   'newTerminalInSpace',
+  'clearIdleSessions',
   'openSpaceFolder',
 ];
 
 export const SPACE_MENU_ACTION_LABELS: Record<SpaceMenuAction, string> = {
   newTerminalInSpace: 'New Terminal in Space',
+  clearIdleSessions: 'Clear Idle Sessions',
   openSpaceFolder: 'Open Space Folder in New Window',
   renameSpace: 'Rename Space',
 };

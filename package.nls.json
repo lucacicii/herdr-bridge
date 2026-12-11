@@ -4,6 +4,7 @@
   "herdrBridge.agent.startFailed": "Failed to start the agent: {0}",
   "herdrBridge.command.addMachine": "Herdr Bridge: Add Machine",
   "herdrBridge.command.adoptTerminalToSpace": "Adopt into Space...",
+  "herdrBridge.command.clearIdleSessions": "Clear Idle Sessions",
   "herdrBridge.command.configureSpaceMenu": "Customize Space Menu",
   "herdrBridge.command.configureTerminalMenu": "Customize Terminal Menu",
   "herdrBridge.command.installCore": "Herdr Bridge: Install herdr-core (hc)",

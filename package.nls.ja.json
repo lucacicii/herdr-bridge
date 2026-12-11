@@ -4,6 +4,7 @@
   "herdrBridge.agent.startFailed": "エージェントの起動に失敗しました：{0}",
   "herdrBridge.command.addMachine": "Herdr Bridge：マシンを追加",
   "herdrBridge.command.adoptTerminalToSpace": "スペースに取り込む…",
+  "herdrBridge.command.clearIdleSessions": "待機セッションをクリア",
   "herdrBridge.command.configureSpaceMenu": "スペースメニューをカスタマイズ",
   "herdrBridge.command.configureTerminalMenu": "ターミナルメニューをカスタマイズ",
   "herdrBridge.command.installCore": "Herdr Bridge：herdr-core（hc）をインストール",

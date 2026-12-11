@@ -76,6 +76,27 @@ export const DICTIONARY: Record<string, [zh: string, ja: string]> = {
   'Adopt into Space…': ['纳入空间…', 'スペースに割り当て…'],
   'Interrupt (Ctrl+C)': ['中断（Ctrl+C）', '中断（Ctrl+C）'],
   'Kill Terminal': ['结束终端', 'ターミナルを終了'],
+  'Clear Idle Sessions': ['清除空闲会话', '待機セッションをクリア'],
+  'No idle sessions to clear.': ['没有可清除的空闲会话。', 'クリアできる待機セッションはありません。'],
+  'Clear {0} idle session(s) in "{1}"? This ends their terminal processes.': [
+    '清除「{1}」中的 {0} 个空闲会话？这会结束对应的终端进程。',
+    '「{1}」の待機セッション {0} 件をクリアしますか？対応するターミナルプロセスが終了します。',
+  ],
+  'Clear {0} idle session(s) across all Spaces? This ends their terminal processes.': [
+    '清除所有空间中的 {0} 个空闲会话？这会结束对应的终端进程。',
+    'すべてのスペースの待機セッション {0} 件をクリアしますか？対応するターミナルプロセスが終了します。',
+  ],
+  'Clear': ['清除', 'クリア'],
+  'Clearing idle sessions…': ['正在清除空闲会话…', '待機セッションをクリアしています…'],
+  'Cleared {0} idle session(s).': ['已清除 {0} 个空闲会话。', '待機セッション {0} 件をクリアしました。'],
+  'Cleared {0} idle session(s); {1} skipped (state changed).': [
+    '已清除 {0} 个空闲会话；{1} 个已跳过（状态已变化）。',
+    '待機セッション {0} 件をクリアしました。{1} 件はスキップされました（状態が変化）。',
+  ],
+  'Cleared {0} session(s); {1} skipped, {2} failed: {3}': [
+    '已清除 {0} 个会话；{1} 个跳过，{2} 个失败：{3}',
+    'セッション {0} 件をクリアしました。{1} 件スキップ、{2} 件失敗：{3}',
+  ],
   'Preview Transcript in Agent Resume': ['在 Agent Resume 中预览对话记录', 'Agent Resume でトランスクリプトをプレビュー'],
   'Open Session Note in Agent Resume': ['在 Agent Resume 中打开会话笔记', 'Agent Resume でセッションノートを開く'],
   'Set GTD Status in Agent Resume': ['在 Agent Resume 中设置 GTD 状态', 'Agent Resume で GTD ステータスを設定'],

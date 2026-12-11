@@ -6,6 +6,7 @@ import { extractArpSessionRef, isArpInstalled, type ArpSessionInfo } from '../co
 import type { HcTerminal, HerdrSpace } from '../hc/types';
 import { extractHerdrAcpTerminalMeta } from '../hub/acpTerminal';
 import type { ConnectionState, HerdrHub } from '../hub/herdrHub';
+import { isClearableIdleTerminal } from '../hub/idleCleanup';
 import {
   classifySessionBucket,
   detectAgentProgram,
@@ -37,7 +38,7 @@ const SPACE_EXPANSION_KEY = 'herdrBridge.sidebar.spaceExpansion';
 const MACHINE_EXPANSION_KEY = 'herdrBridge.sidebar.machineExpansion';
 const BUCKET_EXPANSION_KEY = 'herdrBridge.sidebar.bucketExpansion';
 const CONNECTION_EXPANDED_KEY = 'herdrBridge.sidebar.connectionExpanded';
-const WEBVIEW_ASSET_VERSION = '5';
+const WEBVIEW_ASSET_VERSION = '6';
 
 const BUCKET_ORDER: readonly SessionBucket[] = ['needsYou', 'working', 'done', 'idle'];
 
@@ -77,6 +78,7 @@ interface SidebarSpaceDto {
   folderLabel: string;
   machine?: string;
   terminalCount: number;
+  clearableCount: number;
   statusKind?: 'needsYou' | 'working';
   expanded: boolean;
   tooltip: string;
@@ -375,6 +377,9 @@ export class SidebarWebviewProvider implements vscode.WebviewViewProvider, vscod
       case 'newTerminal':
         await vscode.commands.executeCommand('herdrBridge.newTerminal');
         return;
+      case 'clearIdleSessions':
+        await vscode.commands.executeCommand('herdrBridge.clearIdleSessions');
+        return;
       case 'switchMode':
         await vscode.commands.executeCommand('herdrBridge.switchMode');
         return;
@@ -463,6 +468,7 @@ export class SidebarWebviewProvider implements vscode.WebviewViewProvider, vscod
     }
     const cmdMap: Record<string, string> = {
       newTerminalInSpace: 'herdrBridge.newTerminalInSpace',
+      clearIdleSessions: 'herdrBridge.clearIdleSessions',
       openSpaceFolder: 'herdrBridge.openSpaceFolder',
       renameSpace: 'herdrBridge.renameSpace',
     };
@@ -630,6 +636,7 @@ export class SidebarWebviewProvider implements vscode.WebviewViewProvider, vscod
       folderLabel,
       machine: sp.machine || undefined,
       terminalCount: sp.terminals.length,
+      clearableCount: sp.terminals.filter(isClearableIdleTerminal).length,
       statusKind: classifySpaceStatusKind(sp),
       expanded,
       tooltip,
@@ -700,7 +707,14 @@ export class SidebarWebviewProvider implements vscode.WebviewViewProvider, vscod
       };
     });
 
+    const clearableTotal =
+      allSpaces.reduce(
+        (sum, sp) => sum + sp.terminals.filter(isClearableIdleTerminal).length,
+        0
+      ) + allUnassigned.filter(isClearableIdleTerminal).length;
+
     return {
+      clearableTotal,
       spaces: localSpaces,
       unassigned: {
         count: localUnassigned.length,

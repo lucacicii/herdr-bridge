@@ -15,8 +15,9 @@ import { sendNativeTerminalSelection, sendTerminalTextSelection } from './comman
 import { findHcBinary } from './hc/detector';
 import type { HcTerminal, HerdrSpace } from './hc/types';
 import { isLocalHerdrAcpTerminal } from './hub/acpTerminal';
-import { initI18n } from './i18n';
+import { initI18n, t } from './i18n';
 import { HerdrHub } from './hub/herdrHub';
+import { collectClearableIdle, isClearableIdleTerminal } from './hub/idleCleanup';
 import {
   getEffectiveAgentState,
   SessionTransitionWatcher,
@@ -178,6 +179,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
       void openTerminalById(address);
     }
   );
+
+  let clearingIdleSessions = false;
 
   const updateMonitoring = (): void => {
     terminalManager.markFocusedTerminalSeen();
@@ -450,6 +453,104 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
         void vscode.window.showErrorMessage(
           `Failed to kill ${terminalId}: ${err instanceof Error ? err.message : String(err)}`
         );
+      }
+    }),
+
+    vscode.commands.registerCommand('herdrBridge.clearIdleSessions', async (arg) => {
+      if (clearingIdleSessions) {
+        return;
+      }
+      const scoped =
+        typeof arg === 'string' || (arg !== null && typeof arg === 'object' && 'space' in arg);
+      const requestedSpace = resolveSpaceFromArg(hub, arg);
+      const space = requestedSpace
+        ? hub.getSpaces().find((sp) => sp.id === requestedSpace.id)
+        : undefined;
+      if (scoped && !space) {
+        return;
+      }
+      const candidates = scoped
+        ? space!.terminals
+        : [...hub.getSpaces().flatMap((sp) => sp.terminals), ...hub.getUnassignedTerminals()];
+      const targets = collectClearableIdle(candidates);
+      if (targets.length === 0) {
+        void vscode.window.showInformationMessage(t('No idle sessions to clear.'));
+        return;
+      }
+
+      const choice = await vscode.window.showWarningMessage(
+        space
+          ? t(
+              'Clear {0} idle session(s) in "{1}"? This ends their terminal processes.',
+              targets.length,
+              space.name
+            )
+          : t(
+              'Clear {0} idle session(s) across all Spaces? This ends their terminal processes.',
+              targets.length
+            ),
+        { modal: true },
+        t('Clear')
+      );
+      if (choice !== t('Clear')) {
+        return;
+      }
+
+      clearingIdleSessions = true;
+      let cleared = 0;
+      let skipped = 0;
+      let firstError: string | undefined;
+      try {
+        await vscode.window.withProgress(
+          {
+            location: vscode.ProgressLocation.Notification,
+            title: t('Clearing idle sessions…'),
+          },
+          async (progress) => {
+            for (const { address } of targets) {
+              // Re-resolve after the modal: the snapshot may be stale and a session may have
+              // flipped to working while the confirmation was open.
+              const current = hub.getTerminalById(address);
+              if (!current || !isClearableIdleTerminal(current)) {
+                skipped++;
+                progress.report({ increment: 100 / targets.length });
+                continue;
+              }
+              try {
+                await hub.client.killTerminal(address);
+                terminalManager.closeTerminal(address);
+                cleared++;
+              } catch (err) {
+                if (firstError === undefined) {
+                  firstError = err instanceof Error ? err.message : String(err);
+                }
+              }
+              progress.report({ increment: 100 / targets.length });
+            }
+            await hub.refresh();
+          }
+        );
+      } finally {
+        clearingIdleSessions = false;
+      }
+
+      const failed = targets.length - cleared - skipped;
+      if (failed > 0) {
+        void vscode.window.showWarningMessage(
+          t(
+            'Cleared {0} session(s); {1} skipped, {2} failed: {3}',
+            cleared,
+            skipped,
+            failed,
+            firstError ?? ''
+          )
+        );
+      } else if (skipped > 0) {
+        void vscode.window.showInformationMessage(
+          t('Cleared {0} idle session(s); {1} skipped (state changed).', cleared, skipped)
+        );
+      } else {
+        void vscode.window.showInformationMessage(t('Cleared {0} idle session(s).', cleared));
       }
     }),
 

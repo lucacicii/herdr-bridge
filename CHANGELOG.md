@@ -12,6 +12,7 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 
 #### Added
 
+- **Bulk idle cleanup**: a trash button beside New Terminal in the Spaces toolbar, plus a configurable Clear Idle Sessions action on every Space row, ends the idle agent sessions in scope after one confirmation. Only live agent terminals that are not waiting on you are targeted — plain shells, working/blocked/error sessions, and finished or unseen results are left alone, and the target set is re-checked right before each kill.
 - **Terminal location**: new `herdrBridge.terminalLocation` setting (`"panel"` / `"editorBeside"`, default `"editorBeside"`) and a `location` option on the bridge API (`openTerminal` options, `runAndOpen` params) and the `herdrBridge.openTerminal` command argument, so callers like Agent Resume Panel can pass their own terminal-location preference through. Webview panels cannot live in the bottom panel area, so a `"panel"` request opens the terminal in native mode in the bottom panel (even when the preferred mode is webview); `"editorBeside"` keeps the current mode beside the active editor.
 
 #### Fixed
@@ -181,6 +182,7 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 
 #### 新增
 
+- **批量清除空闲会话**：Spaces 工具栏「新建终端」旁新增垃圾桶按钮，每个 Space 行也可配置「清除空闲会话」操作，确认一次即可结束作用域内的空闲智能体会话。目标仅限仍在运行、且不在等待你处理的智能体终端——普通 shell、运行中/阻塞/出错以及已完成或有未查看结果的会话都不会被清除；每次结束前还会重新校验目标状态。
 - **终端位置**：新增 `herdrBridge.terminalLocation` 设置（`"panel"` / `"editorBeside"`，默认 `"editorBeside"`），桥接 API（`openTerminal` 选项、`runAndOpen` 参数）与 `herdrBridge.openTerminal` 命令入参也接受 `location`，Agent Resume Panel 等调用方可以透传自己的终端位置偏好。Webview 面板无法放进底部面板区，因此请求 `"panel"` 时改用原生模式在底部面板打开（即使首选模式是 Webview）；`"editorBeside"` 则保持当前模式开在当前编辑器旁。
 
 #### 修复
@@ -350,6 +352,7 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 
 #### 追加
 
+- **待機セッションの一括クリア**：Spaces ツールバーの「新しいターミナル」の隣にゴミ箱ボタンを追加し、各 Space 行にも設定可能な「待機セッションをクリア」アクションを追加しました。確認 1 回で対象範囲の待機中のエージェントセッションを終了します。対象は実行中で、ユーザーの対応待ちでもないエージェントターミナルのみです。通常のシェル、実行中／ブロック中／エラーのセッション、完了済みまたは未確認の結果を持つセッションは対象外で、各終了の直前に状態を再確認します。
 - **ターミナルの位置**：新しい設定 `herdrBridge.terminalLocation`（`"panel"` / `"editorBeside"`、既定 `"editorBeside"`）を追加し、ブリッジ API（`openTerminal` オプション、`runAndOpen` パラメータ）と `herdrBridge.openTerminal` コマンド引数でも `location` を受け付けるようにしました。Agent Resume Panel などの呼び出し側がターミナル位置の設定を透過できます。Webview パネルは下部パネル領域に入らないため、`"panel"` を要求された場合は（既定モードが Webview でも）ネイティブモードで下部パネルに開きます。`"editorBeside"` は現在のモードのままアクティブなエディターの隣に開きます。
 
 #### 修正
