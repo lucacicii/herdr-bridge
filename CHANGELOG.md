@@ -10,6 +10,10 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 
 ### [Unreleased]
 
+#### Added
+
+- **Terminal location**: new `herdrBridge.terminalLocation` setting (`"panel"` / `"editorBeside"`, default `"editorBeside"`) and a `location` option on the bridge API (`openTerminal` options, `runAndOpen` params) and the `herdrBridge.openTerminal` command argument, so callers like Agent Resume Panel can pass their own terminal-location preference through. Webview panels cannot live in the bottom panel area, so a `"panel"` request opens the terminal in native mode in the bottom panel (even when the preferred mode is webview); `"editorBeside"` keeps the current mode beside the active editor.
+
 ### [0.7.5]
 
 #### Added
@@ -169,6 +173,10 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 
 ### [Unreleased]
 
+#### 新增
+
+- **终端位置**：新增 `herdrBridge.terminalLocation` 设置（`"panel"` / `"editorBeside"`，默认 `"editorBeside"`），桥接 API（`openTerminal` 选项、`runAndOpen` 参数）与 `herdrBridge.openTerminal` 命令入参也接受 `location`，Agent Resume Panel 等调用方可以透传自己的终端位置偏好。Webview 面板无法放进底部面板区，因此请求 `"panel"` 时改用原生模式在底部面板打开（即使首选模式是 Webview）；`"editorBeside"` 则保持当前模式开在当前编辑器旁。
+
 ### [0.7.5]
 
 #### 新增
@@ -327,6 +335,10 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 ## 日本語
 
 ### [Unreleased]
+
+#### 追加
+
+- **ターミナルの位置**：新しい設定 `herdrBridge.terminalLocation`（`"panel"` / `"editorBeside"`、既定 `"editorBeside"`）を追加し、ブリッジ API（`openTerminal` オプション、`runAndOpen` パラメータ）と `herdrBridge.openTerminal` コマンド引数でも `location` を受け付けるようにしました。Agent Resume Panel などの呼び出し側がターミナル位置の設定を透過できます。Webview パネルは下部パネル領域に入らないため、`"panel"` を要求された場合は（既定モードが Webview でも）ネイティブモードで下部パネルに開きます。`"editorBeside"` は現在のモードのままアクティブなエディターの隣に開きます。
 
 ### [0.7.5]
 

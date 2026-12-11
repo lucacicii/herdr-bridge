@@ -130,6 +130,19 @@
           "default": "native",
           "description": "%herdrBridge.config.terminalMode%"
         },
+        "herdrBridge.terminalLocation": {
+          "type": "string",
+          "enum": [
+            "panel",
+            "editorBeside"
+          ],
+          "enumDescriptions": [
+            "%herdrBridge.config.terminalLocation.enum.0%",
+            "%herdrBridge.config.terminalLocation.enum.1%"
+          ],
+          "default": "editorBeside",
+          "description": "%herdrBridge.config.terminalLocation%"
+        },
         "herdrBridge.autoStartDaemon": {
           "type": "boolean",
           "default": true,

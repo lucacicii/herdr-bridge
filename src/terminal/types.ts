@@ -4,10 +4,13 @@ import type { HcTerminal } from '../hc/types';
 
 export type TerminalMode = 'native' | 'webview';
 
+export type TerminalLocation = 'panel' | 'editorBeside';
+
 export interface HerdrTerminalHandle extends vscode.Disposable {
   readonly terminalId: string;
   readonly mode: TerminalMode;
-  reveal(preserveFocus?: boolean): void;
+  readonly location?: TerminalLocation;
+  reveal(preserveFocus?: boolean, location?: TerminalLocation): void;
   sendText(text: string, bracketed?: boolean): void;
   updateDisplayName?(displayName: string): void;
   isFocused?(): boolean;

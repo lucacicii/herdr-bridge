@@ -4,7 +4,7 @@ import type * as vscode from 'vscode';
 import type { HcTerminal, HerdrSpace } from './hc/types';
 import type { HerdrHub } from './hub/herdrHub';
 import type { TerminalManager } from './terminal/manager';
-import type { TerminalMode } from './terminal/types';
+import type { TerminalLocation, TerminalMode } from './terminal/types';
 
 export function normalizeDir(dir?: string): string {
   if (!dir) {
@@ -23,17 +23,23 @@ export function normalizeDir(dir?: string): string {
 
 export interface HerdrBridgeApi {
   readonly version: 1;
+  readonly supportsTerminalLocation: true;
   isConnected(): boolean;
   getTerminals(): HcTerminal[];
   getSpaces(): HerdrSpace[];
   readonly onDidChange: vscode.Event<void>;
-  openTerminal(address: string, mode?: TerminalMode): Promise<void>;
+  openTerminal(
+    address: string,
+    mode?: TerminalMode,
+    options?: { location?: TerminalLocation }
+  ): Promise<void>;
   runAndOpen(params: {
     cwd?: string;
     line?: string;
     name?: string;
     labels?: Record<string, string>;
     spaceId?: string;
+    location?: TerminalLocation;
   }): Promise<{ address: string; spaceId?: string }>;
   sendTextToActive(text: string): Promise<boolean>;
   prefillTerminal(address: string, text: string): Promise<boolean>;
@@ -47,12 +53,17 @@ export function createHerdrBridgeApi(
 ): HerdrBridgeApi {
   return {
     version: 1,
+    supportsTerminalLocation: true,
     isConnected: () => hub.getConnectionState() === 'connected',
     getTerminals: () => hub.getTerminals(),
     getSpaces: () => hub.getSpaces(),
     onDidChange: hub.onDidChange,
-    openTerminal: async (address, mode) => {
-      await terminalManager.openTerminal(address, mode);
+    openTerminal: async (address, mode, options) => {
+      await terminalManager.openTerminal(
+        address,
+        mode,
+        options?.location ? { location: options.location } : undefined
+      );
     },
     runAndOpen: async (params) => {
       const created = await hub.client.runTerminal({
@@ -81,7 +92,11 @@ export function createHerdrBridgeApi(
           .catch(() => undefined);
       }
       await hub.refresh();
-      await terminalManager.openTerminal(created.address);
+      await terminalManager.openTerminal(
+        created.address,
+        undefined,
+        params.location ? { location: params.location } : undefined
+      );
       return { address: created.address, spaceId: assignedSpaceId };
     },
     sendTextToActive: async (text) => {

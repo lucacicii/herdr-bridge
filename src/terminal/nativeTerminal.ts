@@ -3,7 +3,7 @@ import * as vscode from 'vscode';
 import type { HcAttachStream, HcClient } from '../hc/client';
 import type { HcTerminal } from '../hc/types';
 import { findFileLinksInLine, openResolvedFile } from './linkResolver';
-import { formatTerminalDisplayName, type HerdrTerminalHandle } from './types';
+import { formatTerminalDisplayName, type HerdrTerminalHandle, type TerminalLocation } from './types';
 
 interface HerdrTerminalLink extends vscode.TerminalLink {
   filePath: string;
@@ -15,6 +15,7 @@ interface HerdrTerminalLink extends vscode.TerminalLink {
 export class NativeTerminalHandle implements HerdrTerminalHandle {
   readonly mode = 'native' as const;
   readonly terminalId: string;
+  readonly location: TerminalLocation;
   readonly terminal: vscode.Terminal;
 
   private readonly writeEmitter = new vscode.EventEmitter<string>();
@@ -33,8 +34,10 @@ export class NativeTerminalHandle implements HerdrTerminalHandle {
     private readonly historyLines: number,
     registry: WeakMap<vscode.Terminal, NativeTerminalHandle>,
     initialDisplayName?: string,
-    private readonly onUserInput?: (terminalId: string, data: string) => void
+    private readonly onUserInput?: (terminalId: string, data: string) => void,
+    location: TerminalLocation = 'editorBeside'
   ) {
+    this.location = location;
     this.terminalId = termInfo.address;
     this.currentName = `Herdr: ${initialDisplayName || formatTerminalDisplayName(termInfo)}`;
 
@@ -67,6 +70,10 @@ export class NativeTerminalHandle implements HerdrTerminalHandle {
       pty,
       iconPath: new vscode.ThemeIcon('terminal'),
       isTransient: true,
+      location:
+        location === 'panel'
+          ? vscode.TerminalLocation.Panel
+          : { viewColumn: vscode.ViewColumn.Beside },
     });
     registry.set(this.terminal, this);
   }
@@ -146,7 +153,7 @@ export class NativeTerminalHandle implements HerdrTerminalHandle {
     }
   }
 
-  reveal(preserveFocus = false): void {
+  reveal(preserveFocus = false, _location?: TerminalLocation): void {
     this.terminal.show(preserveFocus);
   }
 

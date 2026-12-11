@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import type { HcTerminal } from '../hc/types';
 import type { HerdrHub } from '../hub/herdrHub';
 import { NativeTerminalHandle, registerNativeTerminalLinkProvider } from './nativeTerminal';
-import { formatTerminalDisplayName, type HerdrTerminalHandle, type TerminalMode } from './types';
+import { formatTerminalDisplayName, type HerdrTerminalHandle, type TerminalLocation, type TerminalMode } from './types';
 import { WebviewTerminalHandle } from './webviewTerminal';
 
 const PERSISTED_NATIVE_TERMINALS_KEY = 'herdrBridge.openNativeTerminals.v1';
@@ -10,6 +10,7 @@ const PERSISTED_NATIVE_TERMINALS_KEY = 'herdrBridge.openNativeTerminals.v1';
 interface PersistedNativeTerminals {
   terminals: string[];
   activeTerminalId?: string;
+  locations?: Record<string, TerminalLocation>;
 }
 
 export class TerminalManager implements vscode.Disposable {
@@ -61,6 +62,13 @@ export class TerminalManager implements vscode.Disposable {
     return vscode.workspace.getConfiguration('herdrBridge').get<number>('historyLines', 1000);
   }
 
+  getLocation(): TerminalLocation {
+    const loc = vscode.workspace
+      .getConfiguration('herdrBridge')
+      .get<string>('terminalLocation', 'editorBeside');
+    return loc === 'panel' ? 'panel' : 'editorBeside';
+  }
+
   getActiveTerminalId(): string | undefined {
     if (this.activeTerminalId && this.handles.has(this.activeTerminalId)) {
       return this.activeTerminalId;
@@ -99,15 +107,21 @@ export class TerminalManager implements vscode.Disposable {
     if (!this.workspaceState || this.isDisposing) {
       return;
     }
-    const terminals = Array.from(this.handles.values())
-      .filter((h) => h.mode === 'native')
-      .map((h) => h.terminalId);
+    const natives = Array.from(this.handles.values()).filter((h) => h.mode === 'native');
+    const terminals = natives.map((h) => h.terminalId);
+    const locations: Record<string, TerminalLocation> = {};
+    for (const h of natives) {
+      if (h.location) {
+        locations[h.terminalId] = h.location;
+      }
+    }
     const active =
       this.activeTerminalId && terminals.includes(this.activeTerminalId)
         ? this.activeTerminalId
         : undefined;
     void this.workspaceState.update(PERSISTED_NATIVE_TERMINALS_KEY, {
       terminals,
+      locations,
       activeTerminalId: active,
     } satisfies PersistedNativeTerminals);
   }
@@ -115,22 +129,28 @@ export class TerminalManager implements vscode.Disposable {
   async openTerminal(
     terminalId: string,
     modeOverride?: TerminalMode,
-    options?: { preserveFocus?: boolean }
+    options?: { preserveFocus?: boolean; location?: TerminalLocation }
   ): Promise<HerdrTerminalHandle> {
-    const targetMode = modeOverride ?? this.getPreferredMode();
+    const targetLocation = options?.location ?? this.getLocation();
+    // WebviewPanels cannot live in the bottom panel area, so a panel request
+    // always lands in a native terminal there, even if webview is preferred.
+    const targetMode = targetLocation === 'panel' ? 'native' : (modeOverride ?? this.getPreferredMode());
     const existing = this.handles.get(terminalId);
 
     if (existing) {
-      if (existing.mode === targetMode) {
+      const locationMatches =
+        existing.mode !== 'native' || !existing.location ||
+        existing.location === targetLocation;
+      if (existing.mode === targetMode && locationMatches) {
         this.activeTerminalId = terminalId;
-        existing.reveal(options?.preserveFocus);
+        existing.reveal(options?.preserveFocus, targetLocation);
         if (!options?.preserveFocus) {
           void this.hub.markTerminalSeen(terminalId);
         }
         this.persistNativeTerminals();
         return existing;
       }
-      // Close existing handle when explicitly switching between Mode A and Mode B.
+      // Close existing handle when explicitly switching mode or native placement.
       existing.dispose();
       this.handles.delete(terminalId);
     }
@@ -175,7 +195,8 @@ export class TerminalManager implements vscode.Disposable {
         (id, data) => {
           void this.hub.markTerminalSeen(id);
           this.onUserInput?.(id, data);
-        }
+        },
+        targetLocation
       );
     }
 
@@ -194,7 +215,7 @@ export class TerminalManager implements vscode.Disposable {
       this.persistNativeTerminals();
     });
 
-    handle.reveal(options?.preserveFocus);
+    handle.reveal(options?.preserveFocus, targetLocation);
     if (!options?.preserveFocus) {
       void this.hub.markTerminalSeen(terminalId);
     }
@@ -236,7 +257,7 @@ export class TerminalManager implements vscode.Disposable {
         void this.hub.markTerminalSeen(id);
         this.onUserInput?.(id, data);
       },
-      this.onWebviewMenuAction
+      this.onWebviewMenuAction,
     );
 
     this.handles.set(terminalId, handle);
@@ -273,6 +294,7 @@ export class TerminalManager implements vscode.Disposable {
       }
       await this.openTerminal(id, 'native', {
         preserveFocus: id !== saved.activeTerminalId,
+        location: saved.locations?.[id],
       }).catch(() => undefined);
     }
 

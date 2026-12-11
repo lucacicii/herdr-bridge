@@ -24,7 +24,7 @@ import {
 } from './hub/sessionMonitor';
 import { SettingsPanelController } from './settings/settingsPanel';
 import { TerminalManager } from './terminal/manager';
-import { formatTerminalDisplayName, type TerminalMode } from './terminal/types';
+import { formatTerminalDisplayName, type TerminalLocation, type TerminalMode } from './terminal/types';
 import { SidebarWebviewProvider } from './views/sidebarWebviewProvider';
 import { HerdrStatusBar } from './views/statusBar';
 
@@ -67,8 +67,24 @@ function resolveTerminalIdArg(arg: unknown): string | undefined {
   if (typeof arg === 'string' && arg) {
     return arg;
   }
+  if (arg && typeof arg === 'object' && 'terminalId' in arg) {
+    const id = arg.terminalId;
+    if (typeof id === 'string' && id) {
+      return id;
+    }
+  }
   if (arg && typeof arg === 'object' && 'terminal' in arg) {
     return (arg as { terminal?: HcTerminal }).terminal?.address;
+  }
+  return undefined;
+}
+
+function resolveLocationArg(arg: unknown): TerminalLocation | undefined {
+  if (arg && typeof arg === 'object' && 'location' in arg) {
+    const loc = arg.location;
+    if (loc === 'panel' || loc === 'editorBeside') {
+      return loc;
+    }
   }
   return undefined;
 }
@@ -128,7 +144,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
     },
   });
 
-  const openTerminalById = async (terminalId: string, mode?: TerminalMode): Promise<void> => {
+  const openTerminalById = async (
+    terminalId: string,
+    mode?: TerminalMode,
+    location?: TerminalLocation
+  ): Promise<void> => {
     if (mode === undefined && isArpInstalled()) {
       const term =
         hub.getTerminalById(terminalId) ??
@@ -141,7 +161,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
         }
       }
     }
-    await terminalManager.openTerminal(terminalId, mode);
+    await terminalManager.openTerminal(
+      terminalId,
+      mode,
+      location ? { location } : undefined
+    );
   };
 
   const watcher = new SessionTransitionWatcher(
@@ -247,11 +271,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
 
   const openWithMode = async (arg: unknown, mode?: TerminalMode): Promise<void> => {
     const terminalId = resolveTerminalIdArg(arg) ?? (await pickLiveTerminalId());
+    const location = resolveLocationArg(arg);
     if (!terminalId) {
       return;
     }
     try {
-      await openTerminalById(terminalId, mode);
+      await openTerminalById(terminalId, mode, location);
     } catch (err) {
       void vscode.window.showErrorMessage(
         `Failed to open terminal ${terminalId}: ${err instanceof Error ? err.message : String(err)}`

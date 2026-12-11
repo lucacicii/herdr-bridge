@@ -60,6 +60,7 @@ When both extensions are installed, they automatically connect via an in-editor 
 Release notes live in [CHANGELOG.md](CHANGELOG.md).
 
 - `herdrBridge.terminalMode`: Default terminal mode (`"native"` or `"webview"`).
+- `herdrBridge.terminalLocation`: Terminal location when the caller passes none (`"panel"` or `"editorBeside"`).
 - `herdrBridge.socketPath`: Custom `hc` Unix socket path (defaults to `HC_SOCKET` or `~/.local/state/herdr-core/default/default.sock`).
 - `herdrBridge.autoStartDaemon`: Automatically start `hc server start` when installed (default `true`).
 - `herdrBridge.historyLines`: Scrollback history lines requested on attach (default `1000`).
@@ -134,6 +135,7 @@ Releases go through `pnpm run release <version>` (or `patch` / `minor` / `major`
 发布说明见 [CHANGELOG.md](CHANGELOG.md)。
 
 - `herdrBridge.terminalMode`：默认终端模式（`"native"` 或 `"webview"`）。
+- `herdrBridge.terminalLocation`：调用方未传入位置时的终端打开位置（`"panel"` 或 `"editorBeside"`）。
 - `herdrBridge.socketPath`：自定义 `hc` Unix Socket 路径（默认读取 `HC_SOCKET` 或 `~/.local/state/herdr-core/default/default.sock`）。
 - `herdrBridge.autoStartDaemon`：当本地已安装 `hc` 时自动执行 `hc server start`（默认 `true`）。
 - `herdrBridge.historyLines`：附着终端时拉取的历史回滚行数（默认 `1000`）。
@@ -199,6 +201,7 @@ pnpm run release <version>
 リリースノートは [CHANGELOG.md](CHANGELOG.md) を参照してください。
 
 - `herdrBridge.terminalMode`：既定のターミナルモード（`"native"` または `"webview"`）。
+- `herdrBridge.terminalLocation`：呼び出し側が位置を指定しない場合のターミナル位置（`"panel"` または `"editorBeside"`）。
 - `herdrBridge.socketPath`：`hc` の Unix ソケットパス（既定では `HC_SOCKET` または `~/.local/state/herdr-core/default/default.sock`）。
 - `herdrBridge.autoStartDaemon`：インストール時に `hc server start` を自動実行します（既定 `true`）。
 - `herdrBridge.historyLines`：接続時に取得するスクロールバック行数（既定 `1000`）。

@@ -568,6 +568,12 @@ export const DICTIONARY: Record<string, [zh: string, ja: string]> = {
   'Default terminal host mode when opening a Herdr terminal.': ['打开 Herdr 终端时使用的默认宿主模式。', 'Herdr ターミナルを開くときの既定のホストモード。'],
   'Mode A: VS Code Native Pseudoterminal': ['模式 A：VS Code 原生伪终端', 'モード A：VS Code ネイティブ疑似ターミナル'],
   'Mode B: Embedded XTerm Webview': ['模式 B：内嵌 XTerm Webview', 'モード B：埋め込み XTerm Webview'],
+  'Terminal Location': ['终端位置', 'ターミナルの位置'],
+  'Where Herdr terminals open when the caller does not specify a location.': ['调用方未指定位置时 Herdr 终端的打开位置。', '呼び出し側が位置を指定しないときに Herdr ターミナルを開く場所。'],
+  'Panel: Bottom Terminal Panel': ['Panel：底部终端面板（Webview 面板无法放入该区域，请求 panel 时改用原生模式）', 'Panel：下部ターミナルパネル（Webview パネルはその領域に入らないため、panel リクエストはネイティブモードで開きます）'],
+  'Editor Beside: Beside the Active Editor': ['Editor Beside：当前编辑器旁边', 'Editor Beside：アクティブなエディターの隣'],
+  'Panel: bottom terminal panel (webview panels cannot be placed there, so panel requests open in native mode)': ['Panel：底部终端面板（Webview 面板无法放入该区域，请求 panel 时改用原生模式）', 'Panel：下部ターミナルパネル（Webview パネルはその領域に入らないため、panel リクエストはネイティブモードで開きます）'],
+  'Editor Beside: beside the active editor': ['Editor Beside：当前编辑器旁边', 'Editor Beside：アクティブなエディターの隣'],
   'Scrollback History Lines': ['回滚历史行数', 'スクロールバック履歴行数'],
   'Number of scrollback history lines requested when attaching to a Herdr terminal (0–50000).': [
     '附加到 Herdr 终端时请求的回滚历史行数（0–50000）。',

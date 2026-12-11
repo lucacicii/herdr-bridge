@@ -83,6 +83,18 @@ export function getSettingSections(): SettingSection[] {
           },
         },
         {
+          key: 'terminalLocation',
+          label: 'Terminal Location',
+          description: 'Where Herdr terminals open when the caller does not specify a location.',
+          type: 'enum',
+          default: 'editorBeside',
+          enum: ['panel', 'editorBeside'],
+          enumLabels: {
+            panel: 'Panel: Bottom Terminal Panel',
+            editorBeside: 'Editor Beside: Beside the Active Editor',
+          },
+        },
+        {
           key: 'historyLines',
           label: 'Scrollback History Lines',
           description:
