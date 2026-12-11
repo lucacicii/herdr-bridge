@@ -107,7 +107,8 @@ function createFakeElement(tagName, id = '') {
       }
     },
     getBoundingClientRect() {
-      return { left: 20, top: 20, right: 200, bottom: 44, width: 180, height: 24 };
+      const rect = typeof this._rect === 'function' ? this._rect(this) : this._rect;
+      return rect || { left: 20, top: 20, right: 200, bottom: 44, width: 180, height: 24 };
     },
     contains(node) {
       if (node === this) return true;
@@ -223,6 +224,7 @@ function createHarness(scriptSource, filename, elementDefs, options = {}) {
     elements,
     document,
     postedMessages,
+    window: windowObj,
     sendMessage(msg) {
       windowObj.dispatchMessage(msg);
     },
@@ -963,6 +965,77 @@ function rowHoverButtonLabels(row) {
     .children.map((child) => String(child.textContent));
   assert.ok(navTexts.includes('常规'), `localized nav: ${navTexts.join(', ')}`);
   assert.ok(navTexts.includes('终端'), `localized nav: ${navTexts.join(', ')}`);
+}
+
+// Submenu placement 1. Wide panel: the submenu flips left of the parent menu, never over it.
+{
+  const h = createSidebarHarness();
+  h.sendMessage(
+    makeSidebarState({
+      arpAvailable: true,
+      spaces: [makeSpace({ terminals: [makeTerminal({ unassigned: false, hasArpLink: true })] })],
+    })
+  );
+  h.window.innerWidth = 700;
+
+  const termRow = findRowByLabel(h.elements.get('tree-root'), 'Session T1');
+  termRow.dispatchEvent('contextmenu', { clientX: 408, clientY: 60 });
+  const menu = h.elements.get('context-menu');
+  const submenu = h.elements.get('context-submenu');
+  menu._rect = { left: 408, top: 60, right: 596, bottom: 340, width: 188, height: 280 };
+  submenu._rect = { left: 0, top: 0, right: 170, bottom: 250, width: 170, height: 250 };
+
+  const showMore = menuButtonLabels(menu).find((i) => i.label === 'Show More');
+  showMore.el._rect = { left: 408, top: 120, right: 596, bottom: 142, width: 188, height: 22 };
+  showMore.el.dispatchEvent('mouseenter');
+
+  assert.equal(parseFloat(submenu.style.left), 408 - 170 - 2, 'submenu sits just left of the parent menu');
+  assert.ok(parseFloat(submenu.style.left) + 170 <= 408, 'submenu must not cover the parent menu');
+  assert.equal(submenu.style.minWidth, '', 'flipped submenu keeps its natural width');
+  assert.equal(submenu.style.maxWidth, '', 'flipped submenu is not capped');
+  assert.equal(parseFloat(menu.style.left), 408, 'parent menu stays put when the submenu flips left');
+}
+
+// Submenu placement 2. Narrow panel: neither side fits, so the submenu narrows to the
+// roomier side instead of being clamped over the parent menu.
+{
+  const h = createSidebarHarness();
+  h.sendMessage(
+    makeSidebarState({
+      arpAvailable: true,
+      spaces: [makeSpace({ terminals: [makeTerminal({ unassigned: false, hasArpLink: true })] })],
+    })
+  );
+
+  const termRow = findRowByLabel(h.elements.get('tree-root'), 'Session T1');
+  termRow.dispatchEvent('contextmenu', { clientX: 125, clientY: 60 });
+  const menu = h.elements.get('context-menu');
+  const submenu = h.elements.get('context-submenu');
+  h.window.innerHeight = 620;
+  menu._rect = { left: 125, top: 60, right: 313, bottom: 340, width: 188, height: 280 };
+  // Narrowing re-wraps every label: 170px wide → 250px tall, 119px wide → 400px tall.
+  submenu._rect = (el) => {
+    const width = parseFloat(el.style.maxWidth) || 170;
+    const height = width < 170 ? 400 : 250;
+    return { left: 0, top: 0, right: width, bottom: height, width, height };
+  };
+
+  const showMore = menuButtonLabels(menu).find((i) => i.label === 'Show More');
+  showMore.el._rect = { left: 125, top: 300, right: 313, bottom: 322, width: 188, height: 22 };
+  showMore.el.dispatchEvent('mouseenter');
+
+  const subLeft = parseFloat(submenu.style.left);
+  const subWidth = parseFloat(submenu.style.maxWidth);
+  assert.equal(subWidth, 119, 'submenu narrows to the roomier side');
+  assert.equal(submenu.style.minWidth, '119px', 'narrowed submenu keeps its measured width');
+  assert.equal(subLeft, 4, 'narrowed submenu opens to the left of the parent menu');
+  assert.ok(
+    subLeft + subWidth <= 125,
+    `submenu (${subLeft}..${subLeft + subWidth}) must not cover the parent menu (125..313)`
+  );
+  assert.ok(subLeft + subWidth <= h.window.innerWidth - 4, 'submenu stays inside the viewport');
+  assert.equal(parseFloat(submenu.style.top), 216, 'top clamp uses the height after re-wrapping');
+  assert.equal(parseFloat(menu.style.left), 125, 'parent menu stays put across submenu opens');
 }
 
 console.log('All sidebar-menu-and-settings tests passed.');

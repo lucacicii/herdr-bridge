@@ -220,6 +220,10 @@
 
   function positionMenu(menuEl, x, y) {
     menuEl.classList.remove('hidden');
+    // Measure from the viewport origin: a fixed panel's width is shrink-to-fit
+    // and would be capped by whatever left/top it held before.
+    menuEl.style.left = '0px';
+    menuEl.style.top = '0px';
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const rect = menuEl.getBoundingClientRect();
@@ -278,16 +282,42 @@
             btn.classList.add('active');
           }
           renderMenuItems(contextSubmenuEl, entry.children, true);
-          const itemRect = btn.getBoundingClientRect();
+          // Measure the submenu from the viewport origin with no width cap, so a
+          // leftover position or size cannot shrink its shrink-to-fit width.
+          contextSubmenuEl.style.left = '0px';
+          contextSubmenuEl.style.top = '0px';
+          contextSubmenuEl.style.minWidth = '';
+          contextSubmenuEl.style.maxWidth = '';
           contextSubmenuEl.classList.remove('hidden');
+          const vw = window.innerWidth;
+          const vh = window.innerHeight;
           const subRect = contextSubmenuEl.getBoundingClientRect();
+          const itemRect = btn.getBoundingClientRect();
           let subLeft = itemRect.right - 2;
-          if (subLeft + subRect.width > window.innerWidth - 4) {
-            subLeft = Math.max(4, itemRect.left - subRect.width + 2);
+          if (subLeft + subRect.width > vw - 4) {
+            const flippedLeft = itemRect.left - subRect.width - 2;
+            if (flippedLeft >= 4) {
+              // Open to the left of the parent menu, never over it.
+              subLeft = flippedLeft;
+            } else {
+              // Neither side fits: narrow the submenu to the roomier side instead
+              // of moving or covering the parent menu. Moving the anchor menu
+              // makes the pointer leave and re-enter it, which flickers both.
+              const rightRoom = vw - 4 - (itemRect.right - 2);
+              const leftRoom = itemRect.left - 6;
+              const useLeft = leftRoom >= rightRoom;
+              const width = Math.min(subRect.width, Math.max(useLeft ? leftRoom : rightRoom, 96));
+              contextSubmenuEl.style.minWidth = `${width}px`;
+              contextSubmenuEl.style.maxWidth = `${width}px`;
+              subLeft = useLeft ? Math.max(4, itemRect.left - width - 2) : itemRect.right - 2;
+            }
           }
+          // Narrowing re-wraps labels, so the height measured at natural width is
+          // stale; re-measure before clamping vertically or the bottom runs off.
+          const finalRect = contextSubmenuEl.getBoundingClientRect();
           let subTop = itemRect.top;
-          if (subTop + subRect.height > window.innerHeight - 4) {
-            subTop = Math.max(4, window.innerHeight - subRect.height - 4);
+          if (subTop + finalRect.height > vh - 4) {
+            subTop = Math.max(4, vh - finalRect.height - 4);
           }
           contextSubmenuEl.style.left = `${subLeft}px`;
           contextSubmenuEl.style.top = `${subTop}px`;
@@ -419,6 +449,18 @@
         vscode.postMessage({ type: 'toolbarAction', action: 'newTerminal' });
       })
     );
+    if (appState.activeTab === 'spaces') {
+      const clearable = Number(appState.spacesTab?.clearableTotal) || 0;
+      const clearBtn = createIconBtn(
+        'trash',
+        clearable > 0 ? `${t('Clear Idle Sessions')} (${clearable})` : t('Clear Idle Sessions'),
+        () => {
+          vscode.postMessage({ type: 'toolbarAction', action: 'clearIdleSessions' });
+        }
+      );
+      clearBtn.disabled = clearable === 0;
+      leftGroup.appendChild(clearBtn);
+    }
 
     const modeText = appState.connection?.preferredMode === 'webview' ? 'XTerm' : 'Native';
     const modeBtn = document.createElement('button');
@@ -494,10 +536,20 @@
     unlinkFromArpSession: 'Unlink Terminal from Agent Resume Session',
   };
 
-  const DEFAULT_SPACE_ORDER = ['newTerminalInSpace', 'openSpaceFolder', 'renameSpace'];
-  const DEFAULT_SPACE_MAIN_ACTIONS = ['newTerminalInSpace', 'openSpaceFolder'];
+  const DEFAULT_SPACE_ORDER = [
+    'newTerminalInSpace',
+    'clearIdleSessions',
+    'openSpaceFolder',
+    'renameSpace',
+  ];
+  const DEFAULT_SPACE_MAIN_ACTIONS = [
+    'newTerminalInSpace',
+    'clearIdleSessions',
+    'openSpaceFolder',
+  ];
   const DEFAULT_SPACE_LABELS = {
     newTerminalInSpace: 'New Terminal in Space',
+    clearIdleSessions: 'Clear Idle Sessions',
     openSpaceFolder: 'Open Space Folder in New Window',
     renameSpace: 'Rename Space',
   };
@@ -506,6 +558,9 @@
     if (action === 'openSpaceFolder') {
       return Boolean(space.folder);
     }
+    if (action === 'clearIdleSessions') {
+      return Number(space.clearableCount) > 0;
+    }
     return true;
   }
 
@@ -513,6 +568,8 @@
     switch (action) {
       case 'newTerminalInSpace':
         return 'plus';
+      case 'clearIdleSessions':
+        return 'trash';
       case 'openSpaceFolder':
         return 'folderOpen';
       case 'renameSpace':

@@ -17,6 +17,8 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 #### Fixed
 
 - **Sidebar flicker while agents stream**: spinner frames only animate the terminal title, and the sidebar no longer re-renders on every frame — updates are applied from the event payload, coalesced, and the panel repaints only when visible state changes.
+- **Submenu placement**: a sidebar context-menu submenu now opens beside its parent menu instead of on top of it — it flips to the left when the right side lacks room and narrows to the roomier side when neither fits, so the parent menu stays visible and put.
+- **Context menu readability**: menus are narrower, long item labels wrap onto extra lines instead of being ellipsized so the full action name is always visible, and the parent menu is measured from the viewport origin so its width no longer depends on where it opened last.
 
 ### [0.7.5]
 
@@ -184,6 +186,8 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 #### 修复
 
 - **智能体流式输出时侧边栏频闪**：旋转指示器只影响终端标题，侧边栏不再逐帧重绘——事件载荷直接更新状态并合并通知，面板仅在实际可见内容变化时重绘。
+- **二级菜单摆放**：侧边栏右键菜单的子菜单现在始终在父菜单旁展开，不再遮挡父菜单——右侧放不下时翻到左侧，两侧都放不下时收窄到空间较大的一侧，父菜单保持可见、位置不变。
+- **右键菜单可读性**：右键菜单整体变窄，过长的菜单项文字改为换行显示而不是省略号截断，完整操作名称始终可见；父菜单测量前会重置到视口原点，宽度不再受上一次展开位置影响。
 
 ### [0.7.5]
 
@@ -351,6 +355,8 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 #### 修正
 
 - **エージェントのストリーミング中にサイドバーがちらつく問題**：スピナーのフレームはターミナルタイトルだけを変えるようになり、サイドバーがフレームごとに再描画されなくなりました。イベントのペイロードで状態を直接更新して通知をまとめ、表示内容が実際に変わったときだけ再描画します。
+- **サブメニューの配置**：サイドバーのコンテキストメニューのサブメニューは親メニューの横に開き、親メニューを覆わなくなりました。右側に収まらない場合は左側へ反転し、どちらにも収まらない場合は余裕のある側へ幅を縮めて、親メニューの表示位置を保ちます。
+- **コンテキストメニューの可読性**：メニュー全体の幅を狭め、長い項目名は省略記号で切らずに複数行へ折り返すため、操作名が常にすべて表示されます。また親メニューはビューポート原点から計測するようになり、前回の表示位置に幅が左右されなくなりました。
 
 ### [0.7.5]
 
