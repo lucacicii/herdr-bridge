@@ -15,7 +15,7 @@ import {
   type SessionSummary,
 } from '../hub/sessionMonitor';
 import type { TerminalManager } from '../terminal/manager';
-import { formatTerminalDisplayName, type TerminalMode } from '../terminal/types';
+import { cleanTerminalTitle, formatTerminalDisplayName, type TerminalMode } from '../terminal/types';
 import { htmlLang, t, webviewI18nJson } from '../i18n';
 import {
   loadMainSpaceActions,
@@ -152,6 +152,7 @@ export class SidebarWebviewProvider implements vscode.WebviewViewProvider, vscod
   private bucketExpansion: Record<string, boolean>;
   private connectionExpanded: boolean;
   private pendingPostTimer: ReturnType<typeof setTimeout> | undefined;
+  private lastStateSignature: string | undefined;
   private badge: vscode.ViewBadge | undefined;
   private descriptionText: string | undefined;
 
@@ -210,12 +211,14 @@ export class SidebarWebviewProvider implements vscode.WebviewViewProvider, vscod
   /** Re-renders the open sidebar after `herdrBridge.language` changes, so markup and dictionary match. */
   reloadForLocaleChange(): void {
     if (this.view) {
+      this.lastStateSignature = undefined;
       this.view.webview.html = this.buildHtml(this.view.webview);
     }
   }
 
   resolveWebviewView(webviewView: vscode.WebviewView): void {
     this.view = webviewView;
+    this.lastStateSignature = undefined;
     webviewView.badge = this.badge;
     webviewView.description = this.descriptionText;
     webviewView.webview.options = {
@@ -554,7 +557,10 @@ export class SidebarWebviewProvider implements vscode.WebviewViewProvider, vscod
     const prog = detectAgentProgram(term);
     const spaceName = this.deps.hub.getSpaceNameForTerminal(term);
     const rawTitle =
-      syncedSession?.title || term.status?.title || term.title || term.name || '';
+      syncedSession?.title ||
+      cleanTerminalTitle(term.status?.title) ||
+      cleanTerminalTitle(term.title) ||
+      cleanTerminalTitle(term.name);
     const effectiveCwd = acpMeta?.cwd || term.foreground?.cwd || term.cwd;
     const displayTitle =
       rawTitle.trim() ||
@@ -793,8 +799,8 @@ export class SidebarWebviewProvider implements vscode.WebviewViewProvider, vscod
       return;
     }
 
-    await this.view.webview.postMessage({
-      type: 'state',
+    const message = {
+      type: 'state' as const,
       activeTab: this.activeTab,
       arpAvailable: isArpInstalled(),
       providerIcons: buildWebviewAgentIconMap(this.view.webview, this.deps.context.extensionUri),
@@ -802,7 +808,13 @@ export class SidebarWebviewProvider implements vscode.WebviewViewProvider, vscod
       connection: this.buildConnectionDto(),
       spacesTab: this.buildSpacesTab(),
       sessionsTab: this.buildSessionsTab(),
-    });
+    };
+    const signature = JSON.stringify(message);
+    if (signature === this.lastStateSignature) {
+      return;
+    }
+    this.lastStateSignature = signature;
+    await this.view.webview.postMessage(message);
   }
 }
 

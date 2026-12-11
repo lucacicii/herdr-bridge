@@ -72,19 +72,24 @@ export async function probeHcVersion(hcPath: string): Promise<string | undefined
   }
 }
 
-export async function checkEnvironment(client: HcClient): Promise<HcEnvStatus> {
+/** Probes the `hc` CLI once: path lookup plus `hc --version` (spawns a process). */
+export async function probeCliStatus(): Promise<HcEnvStatus['hcCli']> {
   const hcPath = findHcBinary();
   const hcVersion = hcPath ? await probeHcVersion(hcPath) : undefined;
+  return { installed: Boolean(hcPath), path: hcPath, version: hcVersion };
+}
+
+export async function checkEnvironment(
+  client: HcClient,
+  cachedCli?: HcEnvStatus['hcCli']
+): Promise<HcEnvStatus> {
+  const hcCli = cachedCli ?? (await probeCliStatus());
   const socketPath = client.getSocketPath();
 
   try {
     const status = await client.serverStatus(1500);
     return {
-      hcCli: {
-        installed: Boolean(hcPath),
-        path: hcPath,
-        version: hcVersion,
-      },
+      hcCli,
       daemon: {
         running: true,
         socketPath,
@@ -95,11 +100,7 @@ export async function checkEnvironment(client: HcClient): Promise<HcEnvStatus> {
     };
   } catch (err) {
     return {
-      hcCli: {
-        installed: Boolean(hcPath),
-        path: hcPath,
-        version: hcVersion,
-      },
+      hcCli,
       daemon: {
         running: false,
         socketPath,

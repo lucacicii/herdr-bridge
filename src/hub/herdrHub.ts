@@ -1,8 +1,15 @@
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { HcClient, type HcEventStream } from '../hc/client';
-import { checkEnvironment, ensureDaemonIfInstalled, findHcBinary, startDaemon } from '../hc/detector';
+import {
+  checkEnvironment,
+  ensureDaemonIfInstalled,
+  findHcBinary,
+  probeCliStatus,
+  startDaemon,
+} from '../hc/detector';
 import { HerdrAppClient } from '../hc/happ';
+import { cleanTerminalTitle } from '../terminal/types';
 import type {
   HcAppDoc,
   HcAppSpace,
@@ -35,6 +42,41 @@ function sortTerminalsByPriority(terms: HcTerminal[]): HcTerminal[] {
   });
 }
 
+const CLI_PROBE_TTL_MS = 30_000;
+const SPACES_FETCH_INTERVAL_MS = 4_000;
+const EVENT_NOTIFY_DELAY_MS = 150;
+const EVENT_REFRESH_DELAY_MS = 150;
+
+interface HcStreamEventPayload {
+  type: string;
+  terminal?: string;
+  data?: Record<string, unknown>;
+}
+
+type StreamEventOutcome = 'changed' | 'ignored' | 'unknown';
+
+/**
+ * `hc events` yields one JSON-RPC envelope per event; heartbeats carry no
+ * payload type. Unwrapping here keeps heartbeat traffic out of the refresh path.
+ */
+function unwrapStreamEvent(raw: unknown): HcStreamEventPayload | undefined {
+  if (!raw || typeof raw !== 'object') {
+    return undefined;
+  }
+  const params = 'params' in raw ? raw.params : undefined;
+  const payload: object = params && typeof params === 'object' ? params : raw;
+  if (!('type' in payload) || typeof payload.type !== 'string' || payload.type.length === 0) {
+    return undefined;
+  }
+  const terminal =
+    'terminal' in payload && typeof payload.terminal === 'string' ? payload.terminal : undefined;
+  const data =
+    'data' in payload && payload.data && typeof payload.data === 'object'
+      ? (payload.data as Record<string, unknown>)
+      : undefined;
+  return { type: payload.type, terminal, data };
+}
+
 export class HerdrHub implements vscode.Disposable {
   readonly client: HcClient;
   readonly herdrApp = new HerdrAppClient();
@@ -48,7 +90,11 @@ export class HerdrHub implements vscode.Disposable {
   private connectionState: ConnectionState = 'disconnected';
   private eventStream: HcEventStream | undefined;
   private reconnectTimer: NodeJS.Timeout | undefined;
-  private refreshDebounceTimer: NodeJS.Timeout | undefined;
+  private refreshTimer: NodeJS.Timeout | undefined;
+  private notifyTimer: NodeJS.Timeout | undefined;
+  private hcCli: HcEnvStatus['hcCli'] | undefined;
+  private hcCliAt = 0;
+  private lastSpacesFetchMs = 0;
   private readonly markingSeen = new Map<string, number>();
   private disposed = false;
 
@@ -200,28 +246,41 @@ export class HerdrHub implements vscode.Disposable {
     }
   }
 
-  async refresh(): Promise<void> {
-    if (this.disposed) {
-      return;
+  private async readCliStatus(forceProbe: boolean): Promise<HcEnvStatus['hcCli']> {
+    if (forceProbe || !this.hcCli || Date.now() - this.hcCliAt > CLI_PROBE_TTL_MS) {
+      this.hcCli = await probeCliStatus();
+      this.hcCliAt = Date.now();
     }
-    const env = await checkEnvironment(this.client);
+    return this.hcCli;
+  }
+
+  private async readEnvironment(forceProbe: boolean): Promise<HcEnvStatus> {
+    const env = await checkEnvironment(this.client, await this.readCliStatus(forceProbe));
     const appPath = this.herdrApp.getPath(true);
     env.herdrApp = {
       installed: Boolean(appPath),
       path: appPath,
     };
-    this.envStatus = env;
+    return env;
+  }
 
-    if (env.daemon.running) {
+  async refresh(options: { light?: boolean } = {}): Promise<void> {
+    if (this.disposed) {
+      return;
+    }
+    const light = options.light === true;
+    this.envStatus = await this.readEnvironment(!light);
+
+    if (this.envStatus.daemon.running) {
       this.connectionState = 'connected';
       try {
-        const [list, spaces] = await Promise.all([
-          this.client.listTerminals(false),
-          this.fetchAppSpaces(),
-        ]);
+        const list = await this.client.listTerminals(false);
         this.terminals = list.terminals ?? [];
         this.machines = Array.isArray(list.machines) ? list.machines : [];
-        this.appSpaces = spaces;
+        if (!light || Date.now() - this.lastSpacesFetchMs >= SPACES_FETCH_INTERVAL_MS) {
+          this.appSpaces = await this.fetchAppSpaces();
+          this.lastSpacesFetchMs = Date.now();
+        }
       } catch {
         this.terminals = [];
         this.machines = [];
@@ -316,17 +375,89 @@ export class HerdrHub implements vscode.Disposable {
     }
   }
 
-  private scheduleRefresh(delayMs = 150): void {
-    if (this.disposed) {
+  private scheduleRefresh(delayMs = EVENT_REFRESH_DELAY_MS): void {
+    if (this.disposed || this.refreshTimer) {
       return;
     }
-    if (this.refreshDebounceTimer) {
-      clearTimeout(this.refreshDebounceTimer);
-    }
-    this.refreshDebounceTimer = setTimeout(() => {
-      this.refreshDebounceTimer = undefined;
-      void this.refresh();
+    this.refreshTimer = setTimeout(() => {
+      this.refreshTimer = undefined;
+      void this.refresh({ light: true });
     }, delayMs);
+  }
+
+  private notifyChanged(): void {
+    if (this.disposed || this.notifyTimer) {
+      return;
+    }
+    this.notifyTimer = setTimeout(() => {
+      this.notifyTimer = undefined;
+      if (!this.disposed) {
+        this._onDidChange.fire();
+      }
+    }, EVENT_NOTIFY_DELAY_MS);
+  }
+
+  private handleStreamEvent(raw: unknown): void {
+    const event = unwrapStreamEvent(raw);
+    if (!event) {
+      return;
+    }
+    const outcome = this.applyStreamEvent(event);
+    if (outcome === 'changed') {
+      this.notifyChanged();
+    } else if (outcome === 'unknown') {
+      this.scheduleRefresh();
+    }
+  }
+
+  /**
+   * Applies the events whose payload the sidebar actually reads, so a busy
+   * session does not turn every frame into an `hc` round trip.
+   */
+  private applyStreamEvent(event: HcStreamEventPayload): StreamEventOutcome {
+    if (event.type !== 'title' && event.type !== 'foreground' && event.type !== 'finished') {
+      return 'unknown';
+    }
+    const term = event.terminal ? this.getTerminalById(event.terminal) : undefined;
+    const data = event.data ?? {};
+    if (!term) {
+      return 'unknown';
+    }
+
+    if (event.type === 'title') {
+      const nextTitle = typeof data.title === 'string' ? data.title : '';
+      const changed = cleanTerminalTitle(term.title) !== cleanTerminalTitle(nextTitle);
+      term.title = nextTitle;
+      return changed ? 'changed' : 'ignored';
+    }
+
+    if (event.type === 'foreground') {
+      term.foreground =
+        typeof data.name === 'string' && data.name
+          ? {
+              pid: typeof data.pid === 'number' ? data.pid : 0,
+              name: data.name,
+              argv: Array.isArray(data.argv) ? data.argv.map(String) : [],
+              cwd: typeof data.cwd === 'string' ? data.cwd : '',
+            }
+          : null;
+      return 'changed';
+    }
+
+    term.state = 'finished';
+    if (typeof data.finished_ms === 'number') {
+      term.finished_ms = data.finished_ms;
+    }
+    if (typeof data.exit_code === 'number') {
+      term.exit_code = data.exit_code;
+    }
+    if (typeof data.signal === 'number') {
+      term.signal = data.signal;
+    }
+    if (typeof data.reason === 'string') {
+      term.reason = data.reason;
+    }
+    return 'changed';
   }
 
   private scheduleReconnect(delayMs: number): void {
@@ -378,14 +509,11 @@ export class HerdrHub implements vscode.Disposable {
       ]);
       this.appSpaces = spaces;
       this.machines = Array.isArray(machineRes.machines) ? machineRes.machines : [];
-      const env = await checkEnvironment(this.client);
-      const appPath = this.herdrApp.getPath(true);
-      env.herdrApp = { installed: Boolean(appPath), path: appPath };
-      this.envStatus = env;
+      this.envStatus = await this.readEnvironment(false);
       this._onDidChange.fire();
 
-      stream.on('event', () => {
-        this.scheduleRefresh(120);
+      stream.on('event', (event: unknown) => {
+        this.handleStreamEvent(event);
       });
 
       stream.on('close', () => {
@@ -408,8 +536,13 @@ export class HerdrHub implements vscode.Disposable {
 
   dispose(): void {
     this.disposed = true;
-    if (this.refreshDebounceTimer) {
-      clearTimeout(this.refreshDebounceTimer);
+    if (this.refreshTimer) {
+      clearTimeout(this.refreshTimer);
+      this.refreshTimer = undefined;
+    }
+    if (this.notifyTimer) {
+      clearTimeout(this.notifyTimer);
+      this.notifyTimer = undefined;
     }
     this.stopEventLoop();
     this._onDidChange.dispose();

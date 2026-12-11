@@ -45,12 +45,49 @@ export function formatForegroundCommand(term: HcTerminal): string | undefined {
   return name || undefined;
 }
 
+const FORMAT_CHAR = /\p{Cf}/u;
+
+/**
+ * Drops the glyphs agents paint while they work — braille spinner frames, Nerd
+ * Font private-use icons, the `π` prompt marker, format characters — so titles
+ * read as plain text and compare equal between animation frames.
+ */
+export function cleanTerminalTitle(raw: string | undefined | null): string {
+  if (!raw) {
+    return '';
+  }
+  let cleaned = '';
+  for (const ch of raw) {
+    const cp = ch.codePointAt(0) ?? 0;
+    if (cp >= 0x2800 && cp <= 0x28ff) {
+      continue; // braille spinner frames
+    }
+    if (cp >= 0xe000 && cp <= 0xf8ff) {
+      continue; // Nerd Font icons
+    }
+    if (cp >= 0xf0000) {
+      continue; // supplementary private use area
+    }
+    if (ch === 'π') {
+      continue;
+    }
+    if (FORMAT_CHAR.test(ch)) {
+      continue;
+    }
+    cleaned += ch;
+  }
+  return cleaned
+    .replace(/^[^\p{L}\p{N}]+/u, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export function formatTerminalDisplayName(term: HcTerminal, syncedSessionTitle?: string): string {
   const title =
     syncedSessionTitle?.trim() ||
-    term.name?.trim() ||
-    term.status?.title?.trim() ||
-    term.title?.trim() ||
+    cleanTerminalTitle(term.name) ||
+    cleanTerminalTitle(term.status?.title) ||
+    cleanTerminalTitle(term.title) ||
     (term.status?.msg ? cleanSnippet(term.status.msg) : '') ||
     formatForegroundCommand(term);
 
