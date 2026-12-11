@@ -10,6 +10,8 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 
 ### [Unreleased]
 
+### [0.7.6]
+
 #### Added
 
 - **Bulk idle cleanup**: a trash button beside New Terminal in the Spaces toolbar, plus a configurable Clear Idle Sessions action on every Space row, ends the idle agent sessions in scope after one confirmation. Only live agent terminals that are not waiting on you are targeted — plain shells, working/blocked/error sessions, and finished or unseen results are left alone, and the target set is re-checked right before each kill.
@@ -180,6 +182,8 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 
 ### [Unreleased]
 
+### [0.7.6]
+
 #### 新增
 
 - **批量清除空闲会话**：Spaces 工具栏「新建终端」旁新增垃圾桶按钮，每个 Space 行也可配置「清除空闲会话」操作，确认一次即可结束作用域内的空闲智能体会话。目标仅限仍在运行、且不在等待你处理的智能体终端——普通 shell、运行中/阻塞/出错以及已完成或有未查看结果的会话都不会被清除；每次结束前还会重新校验目标状态。
@@ -349,6 +353,8 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 ## 日本語
 
 ### [Unreleased]
+
+### [0.7.6]
 
 #### 追加
 
