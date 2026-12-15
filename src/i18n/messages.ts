@@ -390,13 +390,9 @@ export const DICTIONARY: Record<string, [zh: string, ja: string]> = {
   // ── Extension host: commands and prompts ───────────────────────────────
   'Open a file in the editor first.': ['请先在编辑器中打开文件。', '先にエディターでファイルを開いてください。'],
   'No live herdr-core terminals found.': ['未找到活跃的 herdr-core 终端。', '稼働中の herdr-core ターミナルが見つかりません。'],
-  'Select a Herdr terminal to send the code reference to': ['选择要将代码引用发送到的 Herdr 终端', 'コード参照を送信する Herdr ターミナルを選択'],
   'Select a herdr-core terminal': ['选择一个 herdr-core 终端', 'herdr-core ターミナルを選択'],
   'No active herdr-core terminals found.': ['未找到活跃的 herdr-core 终端。', 'アクティブな herdr-core ターミナルが見つかりません。'],
-  'Failed to open terminal {0}: {1}': ['打开终端 {0} 失败：{1}', 'ターミナル {0} を開けませんでした：{1}'],
   'Install herdr-core': ['安装 herdr-core', 'herdr-core をインストール'],
-  'Ran {0} server start, but socket is still unreachable.': ['已运行 {0} server start，但仍无法连接套接字。', '{0} server start を実行しましたが、ソケットに接続できません。'],
-  'Failed to start herdr-core daemon: {0}': ['启动 herdr-core 守护进程失败：{0}', 'herdr-core デーモンの起動に失敗しました：{0}'],
   'Installing herdr-core in terminal. Click Refresh once complete.': [
     '正在终端中安装 herdr-core。完成后请点击刷新。',
     'ターミナルで herdr-core をインストール中です。完了したら更新してください。',
@@ -407,16 +403,12 @@ export const DICTIONARY: Record<string, [zh: string, ja: string]> = {
   'Choose default Herdr terminal mode': ['选择默认的 Herdr 终端模式', '既定の Herdr ターミナルモードを選択'],
   '$(device-desktop) This Computer': ['$(device-desktop) 本机', '$(device-desktop) このマシン'],
   'Local machine': ['本地机器', 'ローカルマシン'],
-  '$(server) {0}': ['$(server) {0}', '$(server) {0}'],
   'Choose where to start the new terminal': ['选择新终端的启动位置', '新しいターミナルを起動する場所を選択'],
   'Command to run in new herdr-core terminal (leave empty for default shell)': [
     '在新 herdr-core 终端中运行的命令（留空则使用默认 shell）',
     '新しい herdr-core ターミナルで実行するコマンド（空欄なら既定のシェル）',
   ],
   'Herdr Machine': ['Herdr 机器', 'Herdr マシン'],
-  'Failed to create terminal: {0}': ['创建终端失败：{0}', 'ターミナルの作成に失敗しました：{0}'],
-  'Failed to interrupt {0}: {1}': ['中断 {0} 失败：{1}', '{0} の中断に失敗しました：{1}'],
-  'Failed to kill {0}: {1}': ['结束 {0} 失败：{1}', '{0} の終了に失敗しました：{1}'],
   'Herdr app CLI (herdr-app) was not found. Install Herdr.app or set HERDR_APP_BIN to create Spaces.': [
     '未找到 Herdr app CLI（herdr-app）。请安装 Herdr.app 或设置 HERDR_APP_BIN 以创建空间。',
     'Herdr app CLI（herdr-app）が見つかりません。スペースを作成するには Herdr.app をインストールするか HERDR_APP_BIN を設定してください。',
@@ -429,75 +421,25 @@ export const DICTIONARY: Record<string, [zh: string, ja: string]> = {
   'Select Folder for Space': ['选择空间文件夹', 'スペースのフォルダーを選択'],
   'Space name': ['空间名称', 'スペース名'],
   'New Space name (leave empty to derive from folder)': ['新空间名称（留空则根据文件夹生成）', '新しいスペース名（空欄ならフォルダーから生成）'],
-  'Command to run in Space "{0}"{1} (leave empty for default shell)': [
-    '在空间 “{0}”{1} 中运行的命令（留空则使用默认 shell）',
-    'スペース「{0}」{1} で実行するコマンド（空欄なら既定のシェル）',
-  ],
   'Command to run in new terminal': ['在新终端中运行的命令', '新しいターミナルで実行するコマンド'],
-  'Created terminal {0}, but could not add to Space "{1}" in Herdr.app: {2}': [
-    '已创建终端 {0}，但无法将其添加到 Herdr.app 的空间 “{1}”：{2}',
-    'ターミナル {0} を作成しましたが、Herdr.app のスペース「{1}」に追加できませんでした：{2}',
-  ],
-  'Failed to create terminal in space: {0}': ['在空间中创建终端失败：{0}', 'スペースにターミナルを作成できませんでした：{0}'],
-  'Failed to create space: {0}': ['创建空间失败：{0}', 'スペースの作成に失敗しました：{0}'],
-  'Failed to rename space: {0}': ['重命名空间失败：{0}', 'スペース名の変更に失敗しました：{0}'],
   'No Herdr Spaces found. Create a Space first.': ['未找到 Herdr 空间。请先创建空间。', 'Herdr スペースが見つかりません。先にスペースを作成してください。'],
-  '{0} terminals': ['{0} 个终端', '{0} 個のターミナル'],
-  'Adopt terminal {0} into which Space?': ['将终端 {0} 纳入哪个空间？', 'ターミナル {0} をどのスペースに割り当てますか？'],
-  'Failed to adopt terminal: {0}': ['纳入终端失败：{0}', 'ターミナルの割り当てに失敗しました：{0}'],
   'Add Machine': ['添加机器', 'マシンを追加'],
   'Select a remote machine': ['选择远程机器', 'リモートマシンを選択'],
-  'Command to run on "{0}" (leave empty for default shell)': ['在 “{0}” 上运行的命令（留空则使用默认 shell）', '「{0}」で実行するコマンド（空欄なら既定のシェル）'],
-  'Failed to create terminal on {0}: {1}': ['在 {0} 上创建终端失败：{1}', '{0} でターミナルを作成できませんでした：{1}'],
-  'Copied command: {0}': ['已复制命令：{0}', 'コマンドをコピーしました：{0}'],
-  'Copied socket path: {0}': ['已复制套接字路径：{0}', 'ソケットパスをコピーしました：{0}'],
-  "Couldn't add {0} directly: it needs an interactive answer (password, new host key, or installing herdr-core there). Run `{1}` in a terminal.": [
-    '无法直接添加 {0}：它需要交互式应答（密码、新主机密钥或在该机器上安装 herdr-core）。请在终端中运行 `{1}`。',
-    '{0} を直接追加できません：対話的な応答（パスワード、新しいホストキー、herdr-core のインストール）が必要です。ターミナルで `{1}` を実行してください。',
-  ],
-  'Failed to add {0}.': ['添加 {0} 失败。', '{0} の追加に失敗しました。'],
-  'Failed to connect to {0}: {1}': ['连接到 {0} 失败：{1}', '{0} への接続に失敗しました：{1}'],
-  'New name for machine "{0}" (existing addresses with the old name stop working)': [
-    '机器 “{0}” 的新名称（使用旧名称的现有地址将失效）',
-    'マシン「{0}」の新しい名前（旧名を使う既存アドレスは動作しなくなります）',
-  ],
   'Machine name cannot be empty': ['机器名称不能为空', 'マシン名を空にすることはできません'],
-  'Failed to rename {0}: {1}': ['重命名 {0} 失败：{1}', '{0} の名前変更に失敗しました：{1}'],
-  'Forget machine "{0}"? Its terminals keep running there.': [
-    '移除机器 “{0}”？其上的终端仍会继续运行。',
-    'マシン「{0}」を削除しますか？そのターミナルは引き続き動作します。',
-  ],
-  'Failed to remove {0}: {1}': ['移除 {0} 失败：{1}', '{0} の削除に失敗しました：{1}'],
-  'Could not open System Settings on {0}: {1}': ['无法在 {0} 上打开系统设置：{1}', '{0} でシステム設定を開けませんでした：{1}'],
   'Invalid terminal menu configuration.': ['终端菜单配置无效。', 'ターミナルメニューの設定が無効です。'],
   'Invalid space menu configuration.': ['空间菜单配置无效。', 'スペースメニューの設定が無効です。'],
 
   // ── Notifications / status bar ──────────────────────────────────────────
-  '{0} session(s) need attention': ['{0} 个会话需要处理', '{0} 件のセッションが対応を待っています'],
-  '{0} session(s) working': ['{0} 个会话运行中', '{0} 件のセッションが実行中'],
-  '{0} needs your input: {1}': ['{0} 需要你的输入：{1}', '{0} が入力を待っています：{1}'],
-  '{0} needs your attention': ['{0} 需要你处理', '{0} が対応を待っています'],
-  '{0} error: {1}': ['{0} 出错：{1}', '{0} でエラー：{1}'],
-  '{0} encountered an error': ['{0} 遇到错误', '{0} でエラーが発生しました'],
-  '{0} finished: {1}': ['{0} 已完成：{1}', '{0} が完了しました：{1}'],
-  '{0} finished': ['{0} 已完成', '{0} が完了しました'],
   'Needs You': ['需要处理', '要対応'],
-  '$(sync~spin) Herdr: Connecting ({0})': ['$(sync~spin) Herdr：连接中（{0}）', '$(sync~spin) Herdr：接続中（{0}）'],
   'Connecting to herdr-core (hc)... Click to switch terminal mode.': [
     '正在连接 herdr-core（hc）… 点击切换终端模式。',
     'herdr-core（hc）に接続中… クリックでターミナルモードを切り替え。',
-  ],
-  '$(terminal) Herdr: {0}{1} [{2}]': ['$(terminal) Herdr：{0}{1} [{2}]', '$(terminal) Herdr：{0}{1} [{2}]'],
-  'Terminals: {0} · Sessions: {1} (needs you: {2}, working: {3}, done: {4}, idle: {5})': [
-    '终端：{0} · 会话：{1}（需要处理：{2}，运行中：{3}，已完成：{4}，空闲：{5}）',
-    'ターミナル：{0} · セッション：{1}（要対応：{2}、実行中：{3}、完了：{4}、待機：{5}）',
   ],
   'Click to switch default terminal mode (Native / XTerm Webview).': [
     '点击切换默认终端模式（原生 / XTerm Webview）。',
     'クリックで既定のターミナルモードを切り替え（ネイティブ / XTerm Webview）。',
   ],
   '$(cloud-download) Herdr: hc not installed': ['$(cloud-download) Herdr：hc 未安装', '$(cloud-download) Herdr：hc 未インストール'],
-  '$(debug-disconnect) Herdr: Offline [{0}]': ['$(debug-disconnect) Herdr：离线 [{0}]', '$(debug-disconnect) Herdr：オフライン [{0}]'],
 
   // ── Tooltips / quick picks ──────────────────────────────────────────────
   'Address: {0}': ['地址：{0}', 'アドレス：{0}'],
@@ -509,7 +451,6 @@ export const DICTIONARY: Record<string, [zh: string, ja: string]> = {
   'Message: {0}': ['消息：{0}', 'メッセージ：{0}'],
   'Size: {0}×{1}': ['尺寸：{0}×{1}', 'サイズ：{0}×{1}'],
   'Session Title: {0}': ['会话标题：{0}', 'セッションタイトル：{0}'],
-  'Status: {0}{1}': ['状态：{0}{1}', 'ステータス：{0}{1}'],
   'Space: {0}': ['空间：{0}', 'スペース：{0}'],
   'Session: {0}': ['会话：{0}', 'セッション：{0}'],
   'Updated: {0}': ['更新：{0}', '更新：{0}'],
@@ -521,13 +462,8 @@ export const DICTIONARY: Record<string, [zh: string, ja: string]> = {
   'Detail: {0}': ['详情：{0}', '詳細：{0}'],
 
   // ── Terminal integration ───────────────────────────────────────────────
-  'Open {0}:{1} in editor': ['在编辑器中打开 {0}:{1}', 'エディターで {0}:{1} を開く'],
-  'File not found: {0}': ['文件未找到：{0}', 'ファイルが見つかりません：{0}'],
   'Fit: On': ['适配：开', 'フィット：オン'],
   'Fit: Off': ['适配：关', 'フィット：オフ'],
-  '[herdr-core detached: {0}]': ['[herdr-core 已断开：{0}]', '[herdr-core 切断: {0}]'],
-  '[herdr-core attach failed: {0}]': ['[herdr-core 附加失败：{0}]', '[herdr-core 接続失敗: {0}]'],
-  '[herdr-core error: {0}]': ['[herdr-core 错误：{0}]', '[herdr-core エラー: {0}]'],
 
   // ── Agent Resume bridging ───────────────────────────────────────────────
   'Agent Resume Panel extension is not installed in VS Code.': [
@@ -547,31 +483,6 @@ export const DICTIONARY: Record<string, [zh: string, ja: string]> = {
     'Agent Resume Panel が接続されていないか、リンクできるセッションがありません。',
   ],
   'Choose the session this terminal is running': ['选择该终端正在运行的会话', 'このターミナルで実行中のセッションを選択'],
-  'Link {0} to an Agent Resume session': ['将 {0} 关联到 Agent Resume 会话', '{0} を Agent Resume セッションにリンク'],
-  'Failed to invoke Agent Resume Panel: {0}': ['调用 Agent Resume Panel 失败：{0}', 'Agent Resume Panel の呼び出しに失敗しました：{0}'],
-  'Failed to link terminal in Agent Resume Panel: {0}': ['在 Agent Resume Panel 中关联终端失败：{0}', 'Agent Resume Panel でターミナルのリンクに失敗しました：{0}'],
-  'Failed to unlink terminal in Agent Resume Panel: {0}': ['在 Agent Resume Panel 中取消终端关联失败：{0}', 'Agent Resume Panel でリンク解除に失敗しました：{0}'],
-  'Linked {0} to {1}:{2}.': ['已将 {0} 关联到 {1}:{2}。', '{0} を {1}:{2} にリンクしました。'],
-  'Removed the Agent Resume link from {0}.': ['已移除 {0} 的 Agent Resume 关联。', '{0} から Agent Resume のリンクを削除しました。'],
-  'Terminal {0} has no linked Agent Resume session. Use "Link Terminal to Agent Resume Session..." to pick one.': [
-    '终端 {0} 未关联 Agent Resume 会话。使用“将终端关联到 Agent Resume 会话…”进行选择。',
-    'ターミナル {0} は Agent Resume セッションにリンクされていません。「ターミナルを Agent Resume セッションにリンク…」で選択してください。',
-  ],
-  'Terminal {0} has no Agent Resume session link.': ['终端 {0} 没有 Agent Resume 会话关联。', 'ターミナル {0} に Agent Resume セッションのリンクがありません。'],
-  'Terminal {0} is already running session {1}; the link was refused.': [
-    '终端 {0} 已在运行会话 {1}；关联被拒绝。',
-    'ターミナル {0} は既にセッション {1} を実行中です。リンクは拒否されました。',
-  ],
-  'Failed to link {0} to {1}:{2}{3}.': ['将 {0} 关联到 {1}:{2} 失败{3}。', '{0} を {1}:{2} にリンクできませんでした{3}。'],
-  'Failed to unlink {0}{1}.': ['取消 {0} 的关联失败{1}。', '{0} のリンク解除に失敗しました{1}。'],
-  'The Agent Resume link on {0} was overwritten by another app (now {1}). The terminal may be running a different session.': [
-    '{0} 上的 Agent Resume 关联被其他应用覆盖（现为 {1}）。该终端可能正在运行不同的会话。',
-    '{0} の Agent Resume リンクは別のアプリに上書きされました（現在 {1}）。このターミナルは別のセッションを実行している可能性があります。',
-  ],
-  'Another app re-asserted the Agent Resume session ({0}) on {1}; the terminal demonstrably runs that session, so the link came back.': [
-    '另一个应用在 {1} 上重新声明了 Agent Resume 会话（{0}）；该终端确实在运行该会话，因此关联已恢复。',
-    '別のアプリが {1} で Agent Resume セッション（{0}）を再設定しました。このターミナルはそのセッションを実行していることが確認できたため、リンクは復元されました。',
-  ],
   'ARP · Linked': ['ARP · 已关联', 'ARP · リンク済み'],
 
   // ── Settings schema ────────────────────────────────────────────────────
