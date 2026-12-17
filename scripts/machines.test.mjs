@@ -554,7 +554,7 @@ function testSidebarMachinesUi() {
       state: 'connected',
       expanded: false,
       preferredMode: 'webview',
-      modeLabel: 'XTerm Webview (Mode B)',
+      modeLabel: 'GPU Webview (Mode B)',
       hcCli: { installed: true, version: '0.1.23' },
       daemon: { running: true, socketPath: '/tmp/default.sock', version: '0.1.23' },
       herdrApp: { installed: true },

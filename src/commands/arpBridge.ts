@@ -12,6 +12,12 @@ import {
   extractStaticSessionRef,
   type ResolvedTerminalSession,
 } from '../hub/dynamicSessionTracker';
+import type {
+  ArpTerminalInput,
+  ArpWindowHostApi,
+  ArpWindowHostProvider,
+  ArpWindowState,
+} from '../terminal/terminalWindowHost';
 
 const ARP_EXTENSION_IDS = ['wuzhengzhe.agent-resume-panel', 'lucacicii.agent-resume-panel-v2'];
 
@@ -55,6 +61,8 @@ interface AgentResumePanelApi {
     session: { provider: string; id: string },
     address: string
   ): Promise<ArpUnlinkSessionResult>;
+  focusOpenHerdrTerminal?(address: string): boolean | Promise<boolean>;
+  readonly windowHost?: ArpWindowHostApi;
 }
 
 export function isArpInstalled(): boolean {
@@ -104,20 +112,25 @@ export function extractArpSessionRef(
 const PROBE_POLL_INTERVAL_MS = 2500;
 const WATCH_DEBOUNCE_MS = 180;
 
-export class ArpSessionResolver implements vscode.Disposable {
+export class ArpSessionResolver implements vscode.Disposable, ArpWindowHostProvider {
   private readonly onDidChangeEmitter = new vscode.EventEmitter<void>();
   readonly onDidChange = this.onDidChangeEmitter.event;
+  private readonly windowStateEmitter = new vscode.EventEmitter<ArpWindowState>();
+  readonly onDidChangeWindows = this.windowStateEmitter.event;
+  private readonly terminalInputEmitter = new vscode.EventEmitter<ArpTerminalInput>();
+  readonly onDidInputTerminal = this.terminalInputEmitter.event;
 
   private readonly tracker = new DynamicSessionTracker();
   private readonly inputDetector = new TerminalInputCommandDetector();
   private readonly watchers: fs.FSWatcher[] = [];
   private api: AgentResumePanelApi | undefined;
   private sub: vscode.Disposable | undefined;
+  private windowHostSubs: vscode.Disposable[] = [];
+  private connectPromise: Promise<void> | undefined;
   private getTerminalsFn: (() => HcTerminal[]) | undefined;
   private pollTimer: NodeJS.Timeout | undefined;
   private watchDebounceTimer: NodeJS.Timeout | undefined;
   private followUpTimers = new Set<NodeJS.Timeout>();
-  private connecting = false;
   private disposed = false;
 
   setTerminalSource(getTerminals: () => HcTerminal[]): void {
@@ -132,10 +145,19 @@ export class ArpSessionResolver implements vscode.Disposable {
   }
 
   async ensureConnected(): Promise<void> {
-    if (this.disposed || this.api || this.connecting) {
+    if (this.disposed || this.api) {
       return;
     }
-    this.connecting = true;
+    if (this.connectPromise) {
+      return this.connectPromise;
+    }
+    this.connectPromise = this.connectNow().finally(() => {
+      this.connectPromise = undefined;
+    });
+    return this.connectPromise;
+  }
+
+  private async connectNow(): Promise<void> {
     try {
       for (const id of ARP_EXTENSION_IDS) {
         const ext = vscode.extensions.getExtension<AgentResumePanelApi>(id);
@@ -145,6 +167,7 @@ export class ArpSessionResolver implements vscode.Disposable {
         const api = ext.isActive ? ext.exports : await ext.activate();
         if (api && api.version === 1) {
           this.api = api;
+          this.attachWindowHost(api);
           this.sub?.dispose();
           this.sub = api.onDidChangeSessions(() => {
             this.syncNow(true);
@@ -157,8 +180,34 @@ export class ArpSessionResolver implements vscode.Disposable {
       }
     } catch {
       // ARP may not be installed or may be an older version
-    } finally {
-      this.connecting = false;
+    }
+  }
+
+  private attachWindowHost(api: AgentResumePanelApi): void {
+    for (const disposable of this.windowHostSubs) {
+      disposable.dispose();
+    }
+    this.windowHostSubs = [];
+    const host = api.windowHost;
+    if (!host) {
+      return;
+    }
+    try {
+      this.windowHostSubs.push(
+        host.onDidChangeWindows((state) => {
+          this.windowStateEmitter.fire(state);
+        })
+      );
+      this.windowHostSubs.push(
+        host.onDidInputTerminal((input) => {
+          this.terminalInputEmitter.fire(input);
+        })
+      );
+    } catch {
+      for (const disposable of this.windowHostSubs) {
+        disposable.dispose();
+      }
+      this.windowHostSubs = [];
     }
   }
 
@@ -168,6 +217,49 @@ export class ArpSessionResolver implements vscode.Disposable {
 
   getApi(): AgentResumePanelApi | undefined {
     return this.api;
+  }
+
+  getWindowHostSync(): ArpWindowHostApi | undefined {
+    const host = this.api?.windowHost;
+    if (!host || typeof host.openHerdrTerminalBuiltIn !== 'function') {
+      return undefined;
+    }
+    return host;
+  }
+
+  async getWindowHost(): Promise<ArpWindowHostApi | undefined> {
+    if (this.disposed || !isArpInstalled()) {
+      return undefined;
+    }
+    await this.ensureConnected();
+    return this.getWindowHostSync();
+  }
+
+  async refreshConnection(): Promise<void> {
+    this.sub?.dispose();
+    this.sub = undefined;
+    for (const disposable of this.windowHostSubs) {
+      disposable.dispose();
+    }
+    this.windowHostSubs = [];
+    this.api = undefined;
+    await this.ensureConnected();
+  }
+
+  async focusOpenHerdrTerminal(address: string): Promise<boolean> {
+    if (!address || this.disposed || !isArpInstalled()) {
+      return false;
+    }
+    await this.ensureConnected();
+    const api = this.api;
+    if (!api?.focusOpenHerdrTerminal) {
+      return false;
+    }
+    try {
+      return Boolean(await api.focusOpenHerdrTerminal(address));
+    } catch {
+      return false;
+    }
   }
 
   syncNow(emitIfChanged = true): void {
@@ -321,6 +413,10 @@ export class ArpSessionResolver implements vscode.Disposable {
     this.disposed = true;
     this.sub?.dispose();
     this.sub = undefined;
+    for (const disposable of this.windowHostSubs) {
+      disposable.dispose();
+    }
+    this.windowHostSubs = [];
     if (this.pollTimer) {
       clearInterval(this.pollTimer);
       this.pollTimer = undefined;
@@ -341,6 +437,8 @@ export class ArpSessionResolver implements vscode.Disposable {
       }
     }
     this.watchers.length = 0;
+    this.windowStateEmitter.dispose();
+    this.terminalInputEmitter.dispose();
     this.onDidChangeEmitter.dispose();
   }
 }

@@ -44,8 +44,9 @@ const unzipList = execFileSync('unzip', ['-l', vsixPath], { encoding: 'utf8' }).
 const requiredEntries = [
   'extension/package.json',
   'extension/dist/extension.js',
-  'extension/dist/webview/terminal.js',
-  'extension/dist/webview/terminal.css',
+  'extension/media/terminalPanelView.js',
+  'extension/media/terminalPanelView.css',
+  'extension/vendor/restty.esm.js',
   'extension/media/sidebarPanel.html',
   'extension/media/sidebarPanel.css',
   'extension/media/sidebarPanel.js',

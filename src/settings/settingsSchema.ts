@@ -79,7 +79,7 @@ export function getSettingSections(): SettingSection[] {
           enum: ['native', 'webview'],
           enumLabels: {
             native: 'Mode A: VS Code Native Pseudoterminal',
-            webview: 'Mode B: Embedded XTerm Webview',
+            webview: 'Mode B: Embedded GPU Webview',
           },
         },
         {

@@ -462,7 +462,7 @@
       leftGroup.appendChild(clearBtn);
     }
 
-    const modeText = appState.connection?.preferredMode === 'webview' ? 'XTerm' : 'Native';
+    const modeText = appState.connection?.preferredMode === 'webview' ? 'GPU' : 'Native';
     const modeBtn = document.createElement('button');
     modeBtn.type = 'button';
     modeBtn.className = 'mode-pill-btn';
@@ -525,7 +525,7 @@
   ];
   const DEFAULT_TERMINAL_LABELS = {
     openTerminalNative: 'Open in Native Terminal (Mode A)',
-    openTerminalWebview: 'Open in XTerm Webview (Mode B)',
+    openTerminalWebview: 'Open in GPU Webview (Mode B)',
     adoptTerminalToSpace: 'Adopt into Space…',
     interruptTerminal: 'Interrupt (Ctrl+C)',
     killTerminal: 'Kill Terminal',
@@ -1474,7 +1474,7 @@
       {
         key: t('Mode'),
         value: conn.modeLabel,
-        tooltip: t('Click to toggle between Mode A (Native) and Mode B (XTerm Webview)'),
+        tooltip: t('Click to toggle between Mode A (Native) and Mode B (GPU Webview)'),
         action: 'switchMode',
         linkStyle: true,
       },

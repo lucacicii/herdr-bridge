@@ -42,6 +42,60 @@ export const LOCALE_LABELS: Record<Locale, string> = {
 
 /** [Simplified Chinese, Japanese] translations keyed by their English source string. */
 export const DICTIONARY: Record<string, [zh: string, ja: string]> = {
+  'Switch to native terminal': ['切换到原生终端', 'ネイティブ端末へ切り替え'],
+  'Connecting to herdr-core...': ['正在连接 herdr-core...', 'herdr-core に接続中...'],
+  'No GPU Webview terminal is open. Set Terminal Location to Panel and open a session to show it here.': [
+    '当前没有打开的 GPU Webview 终端。将“终端位置”设为底部面板并打开任意会话即可在此显示。',
+    '開いている GPU Webview 端末はありません。「端末の位置」をパネルに設定してセッションを開くとここに表示されます。',
+  ],
+  'Find': ['查找', '検索'],
+  'Find in terminal': ['查找终端内容', '端末内を検索'],
+  'Search scrollback': ['在回滚内容中查找', 'スクロールバックを検索'],
+  'Copy': ['复制', 'コピー'],
+  'Paste': ['粘贴', '貼り付け'],
+  'Terminal is receiving mouse input: hold Shift and drag to select text, or right-click for the menu.': [
+    '终端正在接收鼠标输入：按住 Shift 拖拽可选择文本，右键打开菜单。',
+    '端末がマウス入力を受け取っています。Shift を押しながらドラッグでテキスト選択、右クリックでメニューを開きます。',
+  ],
+  'Hold Shift and drag to select text': ['按住 Shift 拖拽可选择文本', 'Shift を押しながらドラッグでテキスト選択'],
+  'Dismiss': ['关闭提示', '閉じる'],
+  'GPU Webview terminal failed to initialize ({0}); falling back to the VS Code built-in PTY.': [
+    'GPU Webview 终端初始化失败（{0}），已自动回退到 VS Code 内置 PTY。',
+    'GPU Webview 端末の初期化に失敗しました（{0}）。VS Code 内蔵 PTY にフォールバックしました。',
+  ],
+  'Local herdr-core (hc) daemon is not running. Start hc or Herdr.app first.': [
+    '本地 herdr-core (hc) 守护进程未运行，请先启动 hc 或 Herdr.app。',
+    'ローカルの herdr-core (hc) デーモンが起動していません。先に hc または Herdr.app を起動してください。',
+  ],
+  'Herdr Terminal': ['Herdr 终端', 'Herdr ターミナル'],
+  'Panel: bottom terminal panel (multi-tab GPU Webview view when webview mode is active)': [
+    'Panel：底部终端面板（Webview 模式下为多标签 GPU Webview 视图）',
+    'Panel：下部ターミナルパネル（Webview モード時はマルチタブの GPU Webview ビュー）',
+  ],
+  'Font size (in CSS px) for the GPU Webview terminal. Set to 0 to follow terminal.integrated.fontSize / editor.fontSize.': [
+    'GPU Webview 终端的字号（CSS px）。设为 0 则跟随 terminal.integrated.fontSize / editor.fontSize。',
+    'GPU Webview 端末のフォントサイズ（CSS px）。0 にすると terminal.integrated.fontSize / editor.fontSize に従います。',
+  ],
+  'Font family name or absolute path to a .ttf/.otf/.ttc font file for the GPU Webview terminal. Leave empty to follow terminal.integrated.fontFamily / editor.fontFamily.': [
+    'GPU Webview 终端的字体名称或 .ttf/.otf/.ttc 字体文件绝对路径。留空则跟随 terminal.integrated.fontFamily / editor.fontFamily。',
+    'GPU Webview 端末のフォント名、または .ttf/.otf/.ttc フォントファイルの絶対パス。空欄なら terminal.integrated.fontFamily / editor.fontFamily に従います。',
+  ],
+  'GPU rendering backend for the Webview terminal (auto prefers WebGPU with WebGL2 fallback).': [
+    'Webview 终端的 GPU 渲染后端（auto 优先 WebGPU，失败时回退 WebGL2）。',
+    'Webview 端末の GPU レンダリングバックエンド（auto は WebGPU を優先し WebGL2 にフォールバック）。',
+  ],
+  'Enable programming font ligatures in the GPU Webview terminal.': [
+    '在 GPU Webview 终端中启用编程连字。',
+    'GPU Webview 端末でプログラミング用リガチャを有効にします。',
+  ],
+  'Enable TrueType font hinting during glyph rasterization in the GPU Webview terminal.': [
+    '在 GPU Webview 终端字形栅格化时启用 TrueType 字体微调。',
+    'GPU Webview 端末のグリフラスタライズで TrueType ヒンティングを有効にします。',
+  ],
+  'Maximum scrollback buffer size per GPU Webview terminal in megabytes.': [
+    '每个 GPU Webview 终端的回滚缓冲区上限（MB）。',
+    'GPU Webview 端末ごとのスクロールバックバッファ上限（MB）。',
+  ],
   // ── Shared / navigation ────────────────────────────────────────────────
   'Spaces & Terminals': ['空间与终端', 'スペースとターミナル'],
   'New Space': ['新建空间', '新しいスペース'],
@@ -72,7 +126,7 @@ export const DICTIONARY: Record<string, [zh: string, ja: string]> = {
 
   // ── Terminal / space context menus ─────────────────────────────────────
   'Open in Native Terminal (Mode A)': ['在原生终端中打开（模式 A）', 'ネイティブターミナルで開く（モード A）'],
-  'Open in XTerm Webview (Mode B)': ['在 XTerm Webview 中打开（模式 B）', 'XTerm Webview で開く（モード B）'],
+  'Open in GPU Webview (Mode B)': ['在 GPU Webview 中打开（模式 B）', 'GPU Webview で開く（モード B）'],
   'Adopt into Space…': ['纳入空间…', 'スペースに割り当て…'],
   'Interrupt (Ctrl+C)': ['中断（Ctrl+C）', '中断（Ctrl+C）'],
   'Kill Terminal': ['结束终端', 'ターミナルを終了'],
@@ -132,9 +186,9 @@ export const DICTIONARY: Record<string, [zh: string, ja: string]> = {
   'Stopped (click to start)': ['已停止（点击启动）', '停止（クリックで開始）'],
   'Click to install herdr-core (hc)': ['点击安装 herdr-core（hc）', 'クリックして herdr-core（hc）をインストール'],
   'Click to run hc server start': ['点击运行 hc server start', 'クリックして hc server start を実行'],
-  'Click to toggle between Mode A (Native) and Mode B (XTerm Webview)': [
-    '点击在模式 A（原生）与模式 B（XTerm Webview）之间切换',
-    'クリックでモード A（ネイティブ）とモード B（XTerm Webview）を切り替え',
+  'Click to toggle between Mode A (Native) and Mode B (GPU Webview)': [
+    '点击在模式 A（原生）与模式 B（GPU Webview）之间切换',
+    'クリックでモード A（ネイティブ）とモード B（GPU Webview）を切り替え',
   ],
   'Connected to {0}': ['已连接到 {0}', '{0} に接続済み'],
   'Install Herdr.app to create, rename, or adopt Spaces': [
@@ -177,9 +231,9 @@ export const DICTIONARY: Record<string, [zh: string, ja: string]> = {
   'Herdr Bridge: Refresh': ['Herdr Bridge：刷新', 'Herdr Bridge：更新'],
   'Herdr Bridge: Start herdr-core Daemon': ['Herdr Bridge：启动 herdr-core 守护进程', 'Herdr Bridge：herdr-core デーモンを起動'],
   'Herdr Bridge: Install herdr-core (hc)': ['Herdr Bridge：安装 herdr-core（hc）', 'Herdr Bridge：herdr-core（hc）をインストール'],
-  'Herdr Bridge: Switch Terminal Mode (Native / XTerm Webview)': [
-    'Herdr Bridge：切换终端模式（原生 / XTerm Webview）',
-    'Herdr Bridge：ターミナルモードを切り替え（ネイティブ / XTerm Webview）',
+  'Herdr Bridge: Switch Terminal Mode (Native / GPU Webview)': [
+    'Herdr Bridge：切换终端模式（原生 / GPU Webview）',
+    'Herdr Bridge：ターミナルモードを切り替え（ネイティブ / GPU Webview）',
   ],
   'Herdr Bridge: New Terminal': ['Herdr Bridge：新建终端', 'Herdr Bridge：新規ターミナル'],
   'Herdr Bridge: Open Terminal': ['Herdr Bridge：打开终端', 'Herdr Bridge：ターミナルを開く'],
@@ -240,9 +294,9 @@ export const DICTIONARY: Record<string, [zh: string, ja: string]> = {
     '模式 A：VS Code 原生伪终端（快捷键与布局集成最佳）',
     'モード A：VS Code ネイティブ疑似ターミナル（ショートカットとレイアウトの統合に最適）',
   ],
-  'Mode B: Embedded xterm.js Webview (exact shared PTY dimensions, focus tracking & drag-drop @path)': [
-    '模式 B：内嵌 xterm.js Webview（精确共享 PTY 尺寸、焦点跟踪与拖放 @path）',
-    'モード B：埋め込み xterm.js Webview（PTY サイズを正確に共有、フォーカス追跡と @path ドラッグ＆ドロップ）',
+  'Mode B: Embedded GPU Webview (restty; high performance, exact shared PTY dimensions, focus tracking & drag-drop @path)': [
+    '模式 B：内嵌 GPU Webview（restty；高性能、精确共享 PTY 尺寸、焦点跟踪与拖放 @path）',
+    'モード B：埋め込み GPU Webview（restty；高性能、PTY サイズを正確に共有、フォーカス追跡と @path ドラッグ＆ドロップ）',
   ],
   'Number of scrollback history lines requested when attaching to a Herdr terminal.': [
     '附加到 Herdr 终端时请求的回滚历史行数。',
@@ -398,8 +452,8 @@ export const DICTIONARY: Record<string, [zh: string, ja: string]> = {
     'ターミナルで herdr-core をインストール中です。完了したら更新してください。',
   ],
   'Native Terminal (Mode A)': ['原生终端（模式 A）', 'ネイティブターミナル（モード A）'],
-  'XTerm Webview (Mode B)': ['XTerm Webview（模式 B）', 'XTerm Webview（モード B）'],
-  'Embedded @xterm/xterm panel': ['内嵌 @xterm/xterm 面板', '埋め込み @xterm/xterm パネル'],
+  'GPU Webview (Mode B)': ['GPU Webview（模式 B）', 'GPU Webview（モード B）'],
+  'Embedded restty WebView': ['内嵌 restty WebView', '埋め込み restty WebView'],
   'Choose default Herdr terminal mode': ['选择默认的 Herdr 终端模式', '既定の Herdr ターミナルモードを選択'],
   '$(device-desktop) This Computer': ['$(device-desktop) 本机', '$(device-desktop) このマシン'],
   'Local machine': ['本地机器', 'ローカルマシン'],
@@ -435,9 +489,9 @@ export const DICTIONARY: Record<string, [zh: string, ja: string]> = {
     '正在连接 herdr-core（hc）… 点击切换终端模式。',
     'herdr-core（hc）に接続中… クリックでターミナルモードを切り替え。',
   ],
-  'Click to switch default terminal mode (Native / XTerm Webview).': [
-    '点击切换默认终端模式（原生 / XTerm Webview）。',
-    'クリックで既定のターミナルモードを切り替え（ネイティブ / XTerm Webview）。',
+  'Click to switch default terminal mode (Native / GPU Webview).': [
+    '点击切换默认终端模式（原生 / GPU Webview）。',
+    'クリックで既定のターミナルモードを切り替え（ネイティブ / GPU Webview）。',
   ],
   '$(cloud-download) Herdr: hc not installed': ['$(cloud-download) Herdr：hc 未安装', '$(cloud-download) Herdr：hc 未インストール'],
 
@@ -499,7 +553,7 @@ export const DICTIONARY: Record<string, [zh: string, ja: string]> = {
   'Default Terminal Mode': ['默认终端模式', '既定のターミナルモード'],
   'Default terminal host mode when opening a Herdr terminal.': ['打开 Herdr 终端时使用的默认宿主模式。', 'Herdr ターミナルを開くときの既定のホストモード。'],
   'Mode A: VS Code Native Pseudoterminal': ['模式 A：VS Code 原生伪终端', 'モード A：VS Code ネイティブ疑似ターミナル'],
-  'Mode B: Embedded XTerm Webview': ['模式 B：内嵌 XTerm Webview', 'モード B：埋め込み XTerm Webview'],
+  'Mode B: Embedded GPU Webview': ['模式 B：内嵌 GPU Webview', 'モード B：埋め込み GPU Webview'],
   'Terminal Location': ['终端位置', 'ターミナルの位置'],
   'Where Herdr terminals open when the caller does not specify a location.': ['调用方未指定位置时 Herdr 终端的打开位置。', '呼び出し側が位置を指定しないときに Herdr ターミナルを開く場所。'],
   'Panel: Bottom Terminal Panel': ['Panel：底部终端面板（Webview 面板无法放入该区域，请求 panel 时改用原生模式）', 'Panel：下部ターミナルパネル（Webview パネルはその領域に入らないため、panel リクエストはネイティブモードで開きます）'],

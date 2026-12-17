@@ -11,7 +11,7 @@ import {
 } from './commands/arpBridge';
 import { sendEditorReferenceToTerminal } from './commands/editorRefs';
 import { startNewAgent } from './commands/newAgent';
-import { sendNativeTerminalSelection, sendTerminalTextSelection } from './commands/terminalSelection';
+import { sendNativeTerminalSelection } from './commands/terminalSelection';
 import { findHcBinary } from './hc/detector';
 import type { HcTerminal, HerdrSpace } from './hc/types';
 import { isLocalHerdrAcpTerminal } from './hub/acpTerminal';
@@ -25,6 +25,7 @@ import {
 } from './hub/sessionMonitor';
 import { SettingsPanelController } from './settings/settingsPanel';
 import { TerminalManager } from './terminal/manager';
+import { HERDR_WEBVIEW_VIEW_TYPE, TERMINAL_PANEL_VIEW_ID } from './terminal/terminalPanelView';
 import { formatTerminalDisplayName, type TerminalLocation, type TerminalMode } from './terminal/types';
 import { SidebarWebviewProvider } from './views/sidebarWebviewProvider';
 import { HerdrStatusBar } from './views/statusBar';
@@ -116,18 +117,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
     terminalLabel,
     (address, data) => arpResolver.handleTerminalInput(address, data),
     (address) => arpResolver.clearTerminalInput(address),
-    (terminalId, action, selection) => {
-      if (action === 'newAgent') {
-        void vscode.commands.executeCommand('herdrBridge.newAgent', { terminalId, selection });
-        return;
-      }
-      void sendTerminalTextSelection(hub, terminalManager, context.globalState, {
-        text: selection,
-        sourceTerminalId: terminalId,
-        labelFor: terminalLabel,
-      });
-    }
+    arpResolver
   );
+  terminalManager.setExtensionContext(context);
   let hubInitPromise: Promise<void> | undefined;
   const sidebarProvider = new SidebarWebviewProvider({
     context,
@@ -183,6 +175,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
   let clearingIdleSessions = false;
 
   const updateMonitoring = (): void => {
+    terminalManager.syncArpHostAvailability();
+    void terminalManager.restorePersistedTerminals();
     terminalManager.markFocusedTerminalSeen();
     arpResolver.syncNow(false);
     sidebarProvider.setBadge(getSessionBadge(hub));
@@ -201,6 +195,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
     vscode.window.registerWebviewViewProvider(SidebarWebviewProvider.viewId, sidebarProvider, {
       webviewOptions: { retainContextWhenHidden: true },
     }),
+    vscode.window.registerWebviewViewProvider(
+      TERMINAL_PANEL_VIEW_ID,
+      terminalManager.getPanelViewProvider(),
+      { webviewOptions: { retainContextWhenHidden: true } }
+    ),
     hub.onDidChange(updateMonitoring),
     hub.onDidChange(() => {
       settingsPanel.postConnectionStatus();
@@ -212,7 +211,15 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
     }),
     vscode.extensions.onDidChange(() => {
       void syncArpContext().then(() => sidebarProvider.scheduleRefresh());
-      void arpResolver.ensureConnected();
+      void arpResolver
+        .refreshConnection()
+        .then(() => terminalManager.syncArpHostAvailability());
+    }),
+    vscode.window.registerWebviewPanelSerializer(HERDR_WEBVIEW_VIEW_TYPE, {
+      async deserializeWebviewPanel(panel, state) {
+        await hubInitPromise?.catch(() => undefined);
+        await terminalManager.reviveWebviewPanel(panel, state);
+      },
     }),
     vscode.window.registerWebviewPanelSerializer('herdrBridge.xtermTerminal', {
       async deserializeWebviewPanel(panel, state) {
@@ -277,6 +284,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
     const location = resolveLocationArg(arg);
     if (!terminalId) {
       return;
+    }
+    if (mode === undefined && isArpInstalled()) {
+      if (await arpResolver.focusOpenHerdrTerminal(terminalId)) {
+        void hub.markTerminalSeen(terminalId);
+        return;
+      }
     }
     try {
       await openTerminalById(terminalId, mode, location);
@@ -348,8 +361,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
             mode: 'native' as const,
           },
           {
-            label: 'XTerm Webview (Mode B)',
-            description: current === 'webview' ? 'Current' : 'Embedded @xterm/xterm panel',
+            label: 'GPU Webview (Mode B)',
+            description: current === 'webview' ? 'Current' : 'Embedded restty WebView',
             mode: 'webview' as const,
           },
         ],
@@ -796,8 +809,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
 
   void syncArpContext();
   void arpResolver.initialize();
+  terminalManager.syncArpHostAvailability();
   hubInitPromise = hub.initialize(getAutoStartConfig());
-  void hubInitPromise.then(() => terminalManager.restoreNativeTerminals()).catch(() => undefined);
+  void hubInitPromise
+    .then(() => {
+      terminalManager.syncArpHostAvailability();
+      return terminalManager.restorePersistedTerminals();
+    })
+    .catch(() => undefined);
   return createHerdrBridgeApi(hub, terminalManager);
 }
 

@@ -10,6 +10,15 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 
 ### [Unreleased]
 
+#### Added
+
+- **GPU Webview terminal (restty)**: replaced the XTerm webview with a restty-based GPU terminal (WebGPU/WebGL2) supporting multi-tab editor and bottom-panel hosts, Kitty Graphics images, search, configurable fonts/ligatures/hinting, VS Code theme sync, hibernation, bracketed multiline paste, file drag-and-drop, and `path:line` navigation.
+- **Agent Resume Panel host delegation**: when Agent Resume Panel is installed, opening, restoring, prefilling, focusing and tracking active Herdr terminals routes through its built-in `windowHost` API (panel, editor and native hosts), with automatic fallback to Herdr Bridge's own host and migration of saved tabs.
+
+#### Changed
+
+- **`install:local` installs into VSCodium**: the local install script now always runs with `--editors=codium --require-all`, fails loudly when the `codium` CLI is missing, and falls back to `/Applications/VSCodium.app`; Antigravity IDE remains available through `install:local-antigravity`.
+
 ### [0.7.6]
 
 #### Added
@@ -182,6 +191,15 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 
 ### [Unreleased]
 
+#### 新增
+
+- **restty GPU Webview 终端**：使用基于 restty（WebGPU/WebGL2）的多标签 GPU 终端替换原有 XTerm Webview，支持编辑器旁与底部面板宿主、Kitty Graphics 图片、搜索、字体/连字/微调配置、VS Code 主题同步、休眠保活、多行 Bracketed Paste、文件拖入以及 `path:line` 跳转。
+- **接入 Agent Resume Panel 内置终端宿主**：安装 Agent Resume Panel 后，Herdr 终端的打开、恢复、预填、聚焦与 active 状态通过其内置 `windowHost` API（面板、编辑器与原生宿主）托管；不可用时自动回退到 Herdr Bridge 自身宿主，并迁移已保存标签。
+
+#### 变更
+
+- **`install:local` 只安装到 VSCodium**：本地安装脚本固定使用 `--editors=codium --require-all`，找不到 `codium` CLI 时直接报错，并支持从 `/Applications/VSCodium.app` 兜底查找；Antigravity IDE 仍可用 `install:local-antigravity`。
+
 ### [0.7.6]
 
 #### 新增
@@ -353,6 +371,15 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 ## 日本語
 
 ### [Unreleased]
+
+#### 追加
+
+- **restty GPU Webview ターミナル**：XTerm Webview を restty（WebGPU/WebGL2）ベースのマルチタブ GPU ターミナルに置き換え、エディター横・下部パネルのホスト、Kitty Graphics 画像、検索、フォント／リガチャ／ヒンティング設定、VS Code テーマ同期、休止状態、複数行ブラケットペースト、ファイルのドラッグ＆ドロップ、`path:line` ジャンプに対応しました。
+- **Agent Resume Panel 内蔵ターミナルホストへの委譲**：Agent Resume Panel がインストールされている場合、Herdr ターミナルのオープン、復元、プリフィル、フォーカス、アクティブ状態を内蔵 `windowHost` API（パネル、エディター、ネイティブホスト）へ委譲し、利用できない場合は Herdr Bridge 自身のホストへフォールバックします。保存済みタブの移行にも対応します。
+
+#### 変更
+
+- **`install:local` は VSCodium のみに導入**：ローカル導入スクリプトは常に `--editors=codium --require-all` で実行し、`codium` CLI が無い場合は明確に失敗します。`/Applications/VSCodium.app` へのフォールバックにも対応し、Antigravity IDE へは `install:local-antigravity` で引き続き導入できます。
 
 ### [0.7.6]
 

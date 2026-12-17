@@ -287,7 +287,7 @@ const TERMINAL_DEFAULT_MAIN = [
 
 const TERMINAL_LABELS = {
   openTerminalNative: 'Open in Native Terminal (Mode A)',
-  openTerminalWebview: 'Open in XTerm Webview (Mode B)',
+  openTerminalWebview: 'Open in GPU Webview (Mode B)',
   adoptTerminalToSpace: 'Adopt into Space…',
   interruptTerminal: 'Interrupt (Ctrl+C)',
   killTerminal: 'Kill Terminal',
@@ -444,7 +444,7 @@ function rowHoverButtonLabels(row) {
 
   assert.deepEqual(rowHoverButtonLabels(termRow), [
     'Open in Native Terminal (Mode A)',
-    'Open in XTerm Webview (Mode B)',
+    'Open in GPU Webview (Mode B)',
     'Interrupt (Ctrl+C)',
     'Kill Terminal',
     'More actions',
@@ -459,7 +459,7 @@ function rowHoverButtonLabels(row) {
     items.map((i) => i.label),
     [
       'Open in Native Terminal (Mode A)',
-      'Open in XTerm Webview (Mode B)',
+      'Open in GPU Webview (Mode B)',
       'Interrupt (Ctrl+C)',
       'Kill Terminal',
       'Show More',
@@ -539,7 +539,7 @@ function rowHoverButtonLabels(row) {
   assert.deepEqual(
     menuButtonLabels(submenu).map((i) => i.label),
     [
-      'Open in XTerm Webview (Mode B)',
+      'Open in GPU Webview (Mode B)',
       'Interrupt (Ctrl+C)',
       'Kill Terminal',
       'Open Session Note in Agent Resume',
@@ -579,7 +579,7 @@ function rowHoverButtonLabels(row) {
     menuButtonLabels(submenu).map((i) => i.label),
     [
       'Open in Native Terminal (Mode A)',
-      'Open in XTerm Webview (Mode B)',
+      'Open in GPU Webview (Mode B)',
       'Adopt into Space…',
       'Interrupt (Ctrl+C)',
       'Kill Terminal',
@@ -604,7 +604,7 @@ function rowHoverButtonLabels(row) {
     items.map((i) => i.label),
     [
       'Open in Native Terminal (Mode A)',
-      'Open in XTerm Webview (Mode B)',
+      'Open in GPU Webview (Mode B)',
       'Interrupt (Ctrl+C)',
       'Kill Terminal',
       'Customize Terminal Menu',

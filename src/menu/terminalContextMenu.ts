@@ -35,7 +35,7 @@ export const DEFAULT_MAIN_TERMINAL_ACTIONS: TerminalMenuAction[] = [
 
 export const TERMINAL_MENU_ACTION_LABELS: Record<TerminalMenuAction, string> = {
   openTerminalNative: 'Open in Native Terminal (Mode A)',
-  openTerminalWebview: 'Open in XTerm Webview (Mode B)',
+  openTerminalWebview: 'Open in GPU Webview (Mode B)',
   adoptTerminalToSpace: 'Adopt into Space…',
   interruptTerminal: 'Interrupt (Ctrl+C)',
   killTerminal: 'Kill Terminal',

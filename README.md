@@ -13,21 +13,21 @@
 
 ## English
 
-**Herdr Core Bridge** connects VS Code (and VS Code-based IDEs like Cursor and Antigravity IDE) directly to **[herdr-core (`hc`)](https://github.com/lucacicii/herdr-bridge)** — giving you a unified sidebar to monitor live AI coding agent sessions (**Claude Code**, **OpenAI Codex CLI**, **Antigravity CLI `agy`**, **OMP**, **Pi**, **OpenCode**, **Cursor CLI**, **Grok**, **Prime**), organize persistent PTYs into **Herdr Spaces**, manage **remote SSH machines**, attach terminals in **VS Code Native** or **XTerm Webview** mode, and send `@path#L` code references straight from the editor. With **[Agent Resume Panel](https://github.com/lucacicii/agent-resume-panel)** installed, ACP conversations hosted by its `arp-acp` chat runtime also join that same live status board, reporting `working` / `blocked` / `done` / `idle` alongside CLI agents.
+**Herdr Core Bridge** connects VS Code (and VS Code-based IDEs like Cursor and Antigravity IDE) directly to **[herdr-core (`hc`)](https://github.com/lucacicii/herdr-bridge)** — giving you a unified sidebar to monitor live AI coding agent sessions (**Claude Code**, **OpenAI Codex CLI**, **Antigravity CLI `agy`**, **OMP**, **Pi**, **OpenCode**, **Cursor CLI**, **Grok**, **Prime**), organize persistent PTYs into **Herdr Spaces**, manage **remote SSH machines**, attach terminals in **VS Code Native** or **GPU Webview** mode, and send `@path#L` code references straight from the editor. With **[Agent Resume Panel](https://github.com/lucacicii/agent-resume-panel)** installed, ACP conversations hosted by its `arp-acp` chat runtime also join that same live status board, reporting `working` / `blocked` / `done` / `idle` alongside CLI agents.
 
 ### Why Herdr Core Bridge?
 
 - **Persistent PTYs Across Restarts**: Terminals live inside the `hc` daemon, so closing or reloading VS Code never kills your running coding agents. Native terminals automatically restore on startup.
 - **Live Agent Session Monitoring**: Groups active sessions into **Needs You** (blocked/error), **Working**, **Done**, and **Idle** with Activity Bar badges, status bar summaries, and OS notifications when an agent needs approval or finishes.
-- **Dynamic Session Title Sync (`/new` & `/clear` Aware)**: Automatically resolves the live session running inside each terminal — including newly created terminals and in-PTY `/new` or `/clear` resets — and updates sidebar labels, Native terminal tabs, and XTerm Webview titles in real time.
+- **Dynamic Session Title Sync (`/new` & `/clear` Aware)**: Automatically resolves the live session running inside each terminal — including newly created terminals and in-PTY `/new` or `/clear` resets — and updates sidebar labels, Native terminal tabs, and GPU Webview titles in real time.
 - **Herdr Spaces & Workspaces**: Mirrors Spaces from `Herdr.app` (`herdr.space`), lets you create or rename Spaces, launch terminals directly in a Space, and adopt unassigned terminals.
 - **Remote SSH Machine Management**: Add, connect, log in, and launch persistent terminals or remote Spaces on SSH hosts directly from the sidebar or Settings UI.
 - **Dual Terminal Host Modes**:
   - **Mode A — VS Code Native (`native`)**: Powered by `vscode.Pseudoterminal` with native shortcuts (`Cmd+F`, `Cmd+K`), drag-and-drop panel layout, live tab title updates, and clickable `path:line` links.
-  - **Mode B — Embedded XTerm Webview (`webview`)**: Powered by `@xterm/xterm` with exact shared PTY dimension sync (`Fit: On/Off`), real focus tracking, bracketed multi-line paste, file drag-and-drop (`@relative/path`), and `path:line` editor navigation.
+  - **Mode B — Embedded GPU Webview (restty) (`webview`)**: Powered by restty (WebGPU/WebGL2, multi-tab editor/panel hosts, hibernation) with exact shared PTY dimension sync, real focus tracking, bracketed multi-line paste, file drag-and-drop (`@relative/path`), and `path:line` editor navigation.
 - **One-Click Code References**: Select code in any editor and right-click `Herdr Bridge: Send Reference (@path#L) to Terminal...` to inject `@relative/path#Lstart-end` with the snippet. The terminal working in the same project is used automatically, ambiguous targets go through a Quick Pick, the chosen terminal is remembered per project, and the text is inserted without pressing Enter.
-- **Terminal Selection Handoff**: Right-click a selection in a VS Code native terminal (`Herdr Bridge: Send Terminal Selection to Herdr Terminal...`) or in the embedded XTerm webview to prefill another Herdr terminal with that text without submitting it; the source terminal is excluded from the targets.
-- **New Agent From Any Context**: Right-click in an editor, a native terminal, or the XTerm webview and pick `Herdr Bridge: New Agent...` to launch Claude Code, Codex, Gemini CLI, OpenCode, OMP, Antigravity, Pi, Prime, or Cursor CLI in a fresh persistent terminal rooted at the current project (or the invoking terminal's cwd).
+- **Terminal Selection Handoff**: Right-click a selection in a VS Code native terminal (`Herdr Bridge: Send Terminal Selection to Herdr Terminal...`) to prefill another Herdr terminal with that text without submitting it; the source terminal is excluded from the targets.
+- **New Agent From Any Context**: Right-click in an editor or a native terminal and pick `Herdr Bridge: New Agent...` to launch Claude Code, Codex, Gemini CLI, OpenCode, OMP, Antigravity, Pi, Prime, or Cursor CLI in a fresh persistent terminal rooted at the current project (or the invoking terminal's cwd).
 
 ### Supported AI Coding Agents
 
@@ -44,7 +44,7 @@
 
 **Herdr Core Bridge** and **[Agent Resume Panel](https://github.com/lucacicii/agent-resume-panel)** ([Marketplace](https://marketplace.visualstudio.com/items?itemName=lucacicii.agent-resume-panel-v2) · [Open VSX](https://open-vsx.org/extension/lucacicii/agent-resume-panel-v2)) form a complementary pair in VS Code:
 
-- **Herdr Core Bridge** manages **live runtime terminals, SSH machines & Spaces** (`hc` daemon, live `working`/`blocked`/`done`/`idle` states, Native & XTerm Webview PTY attach, `@path#L` editor references).
+- **Herdr Core Bridge** manages **live runtime terminals, SSH machines & Spaces** (`hc` daemon, live `working`/`blocked`/`done`/`idle` states, Native & GPU Webview PTY attach, `@path#L` editor references).
 - **Agent Resume Panel** manages **session history, GTD & knowledge** (indexed transcripts across Codex, Claude Code, Antigravity, Grok, OpenCode, Pi, Prime Agent, OMP, Cursor; Markdown notes; LLM Summarize / Auto Rename / Handoff).
 
 When both extensions are installed, they automatically connect via an in-editor extension API:
@@ -99,27 +99,27 @@ Releases go through `pnpm run release <version>` (or `patch` / `minor` / `major`
 
 ## 中文
 
-**Herdr Core Bridge** 在 VS Code（以及 Cursor、Antigravity IDE 等编辑器）中直接连接本地 **`herdr-core`（`hc`）** 守护进程 —— 提供统一侧边栏实时监控 AI Coding Agent 会话状态（支持 **Claude Code**、**Codex**、**Antigravity `agy`**、**OMP**、**Pi**、**OpenCode**、**Cursor CLI**、**Grok**、**Prime**），按 **Herdr Spaces** 分组管理持久化 PTY 终端，支持 **远程 SSH 主机**、**Native 原生终端 / XTerm Webview 双模式附着**，以及从编辑器一键发送 `@path#L` 代码引用。安装 **[Agent Resume Panel](https://github.com/lucacicii/agent-resume-panel)** 后，由其 `arp-acp` 对话运行时承载的 ACP 会话也会进入同一实时状态看板，与 CLI Agent 一样上报 `working` / `blocked` / `done` / `idle` 状态。
+**Herdr Core Bridge** 在 VS Code（以及 Cursor、Antigravity IDE 等编辑器）中直接连接本地 **`herdr-core`（`hc`）** 守护进程 —— 提供统一侧边栏实时监控 AI Coding Agent 会话状态（支持 **Claude Code**、**Codex**、**Antigravity `agy`**、**OMP**、**Pi**、**OpenCode**、**Cursor CLI**、**Grok**、**Prime**），按 **Herdr Spaces** 分组管理持久化 PTY 终端，支持 **远程 SSH 主机**、**Native 原生终端 / GPU Webview 双模式附着**，以及从编辑器一键发送 `@path#L` 代码引用。安装 **[Agent Resume Panel](https://github.com/lucacicii/agent-resume-panel)** 后，由其 `arp-acp` 对话运行时承载的 ACP 会话也会进入同一实时状态看板，与 CLI Agent 一样上报 `working` / `blocked` / `done` / `idle` 状态。
 
 ### 核心特性
 
 - **编辑器重启不断连的持久化终端**：所有 PTY 均由 `hc` 守护进程托管，关闭或重载 VS Code 不会中断正在运行的 Agent；重启后自动恢复之前打开的 Native 终端。
 - **Agent 会话实时监控与提醒**：自动将运行中的 Agent 会话按 **Needs You**（需审批/报错）、**Working**、**Done**、**Idle** 分组，提供 Activity Bar 角标、状态栏汇总及状态跃迁弹窗通知。
-- **动态会话标题绑定（支持新建与 `/new` / `/clear` 自动切换）**：自动探测每个终端内正在运行的真实会话（支持 `omp` TTY 记录、`claude` PID 会话文件、`agy`/`codex`/`pi` 打开文件句柄及 `/new` 基线增量追踪），并实时同步更新侧边栏、Native 终端标签页与 XTerm Webview 面板标题。
+- **动态会话标题绑定（支持新建与 `/new` / `/clear` 自动切换）**：自动探测每个终端内正在运行的真实会话（支持 `omp` TTY 记录、`claude` PID 会话文件、`agy`/`codex`/`pi` 打开文件句柄及 `/new` 基线增量追踪），并实时同步更新侧边栏、Native 终端标签页与 GPU Webview 面板标题。
 - **Herdr Spaces 与工作区同步**：与 `Herdr.app` 的 Spaces 实时双向同步（`herdr.space`），支持新建/重命名 Space、在指定 Space 内启动终端以及收编未归属终端。
 - **远程 SSH 机器管理**：支持自动读取 `~/.ssh/config`、在设置面板与侧边栏直接添加/连接远程机器，并在远程主机上启动持久化终端或管理远程 Spaces。
 - **双终端宿主模式无缝切换**：
   - **模式 A（`native`）**：基于 VS Code 原生 `Pseudoterminal` —— 原生快捷键（`Cmd+F`、`Cmd+K`）、自由拖拽分屏、标签页标题动态更新、点击 `path:line` 跳转代码。
-  - **模式 B（`webview`）**：内嵌 `@xterm/xterm` 面板 —— 精确同步共享 PTY 尺寸（支持 `Fit: On/Off`）、真实焦点上报、多行 Bracketed Paste、拖入文件自动生成 `@relative/path` 与点击 `path:line` 跳转。
+  - **模式 B（`webview`）**：内嵌 restty GPU Webview（WebGPU/WebGL2、编辑器/底部面板多标签宿主、休眠）—— 精确同步共享 PTY 尺寸、真实焦点上报、多行 Bracketed Paste、拖入文件自动生成 `@relative/path` 与点击 `path:line` 跳转。
 - **代码引用联动**：在代码编辑区选中内容后右键 `Herdr Bridge: Send Reference (@path#L) to Terminal...`，将 `@relative/path#Lstart-end` 与代码片段发送至终端。与编辑器同项目的终端会被自动命中，目标有歧义时弹出选择列表，并按项目记住上次选择；文本只插入、不回车提交。
-- **终端选区转投**：在 VS Code 原生终端中选中文本后右键 `Herdr Bridge: Send Terminal Selection to Herdr Terminal...`，或在内嵌 XTerm Webview 中右键选区，即可把文本预填到另一个 Herdr 终端而不自动提交；来源终端不会出现在候选里。
-- **任意位置新建智能体**：在编辑器、原生终端或 XTerm Webview 中右键 `Herdr Bridge: New Agent...`，选择 Claude Code、Codex、Gemini CLI、OpenCode、OMP、Antigravity、Pi、Prime 或 Cursor CLI，即可以当前项目（或来源终端的工作目录）为根目录启动一个持久化终端。
+- **终端选区转投**：在 VS Code 原生终端中选中文本后右键 `Herdr Bridge: Send Terminal Selection to Herdr Terminal...`，即可把文本预填到另一个 Herdr 终端而不自动提交；来源终端不会出现在候选里。
+- **任意位置新建智能体**：在编辑器或原生终端中右键 `Herdr Bridge: New Agent...`，选择 Claude Code、Codex、Gemini CLI、OpenCode、OMP、Antigravity、Pi、Prime 或 Cursor CLI，即可以当前项目（或来源终端的工作目录）为根目录启动一个持久化终端。
 
 ### 与 Agent Resume Panel 配合使用
 
 **Herdr Core Bridge** 与 **[Agent Resume Panel](https://github.com/lucacicii/agent-resume-panel)**（[Marketplace](https://marketplace.visualstudio.com/items?itemName=lucacicii.agent-resume-panel-v2) · [Open VSX](https://open-vsx.org/extension/lucacicii/agent-resume-panel-v2)）在 VS Code 中形成互补联动：
 
-- **Herdr Core Bridge** 负责**运行态终端、SSH 远程机器与 Space 管理**（连接 `hc` 守护进程、实时 `working`/`blocked`/`done`/`idle` 状态、Native 与 XTerm Webview 共享 PTY 附着、发送 `@path#L` 代码引用）。
+- **Herdr Core Bridge** 负责**运行态终端、SSH 远程机器与 Space 管理**（连接 `hc` 守护进程、实时 `working`/`blocked`/`done`/`idle` 状态、Native 与 GPU Webview 共享 PTY 附着、发送 `@path#L` 代码引用）。
 - **Agent Resume Panel** 负责**历史会话索引、GTD 与知识沉淀**（索引 Codex、Claude Code、Antigravity、Grok、OpenCode、Pi、Prime Agent、OMP、Cursor 历史会话、Markdown 笔记与 LLM 摘要 / 自动重命名 / Handoff）。
 
 同时安装两个扩展时会自动通过内部扩展 API 双向打通：
@@ -165,27 +165,27 @@ pnpm run release <version>
 
 ## 日本語
 
-**Herdr Core Bridge** は VS Code（Cursor、Antigravity IDE などの VS Code ベース IDE を含む）から **`herdr-core`（`hc`）** デーモンへ直接接続し、AI コーディングエージェントのセッション（**Claude Code**、**Codex**、**Antigravity `agy`**、**OMP**、**Pi**、**OpenCode**、**Cursor CLI**、**Grok**、**Prime**）をリアルタイムに監視する統合サイドバーを提供します。永続 PTY を **Herdr Spaces** ごとに整理し、**リモート SSH マシン**の管理、**Native / XTerm Webview** の二重モード接続、エディタからの `@path#L` 参照送信に対応します。**[Agent Resume Panel](https://github.com/lucacicii/agent-resume-panel)** をインストールすると、その `arp-acp` チャットランタイムがホストする ACP 会話も同じライブ状態ボードに加わり、CLI エージェントと同様に `working` / `blocked` / `done` / `idle` を報告します。
+**Herdr Core Bridge** は VS Code（Cursor、Antigravity IDE などの VS Code ベース IDE を含む）から **`herdr-core`（`hc`）** デーモンへ直接接続し、AI コーディングエージェントのセッション（**Claude Code**、**Codex**、**Antigravity `agy`**、**OMP**、**Pi**、**OpenCode**、**Cursor CLI**、**Grok**、**Prime**）をリアルタイムに監視する統合サイドバーを提供します。永続 PTY を **Herdr Spaces** ごとに整理し、**リモート SSH マシン**の管理、**Native / GPU Webview** の二重モード接続、エディタからの `@path#L` 参照送信に対応します。**[Agent Resume Panel](https://github.com/lucacicii/agent-resume-panel)** をインストールすると、その `arp-acp` チャットランタイムがホストする ACP 会話も同じライブ状態ボードに加わり、CLI エージェントと同様に `working` / `blocked` / `done` / `idle` を報告します。
 
 ### 主な機能
 
 - **再起動しても切れない永続ターミナル**：すべての PTY は `hc` デーモンがホストするため、VS Code を閉じたり再読み込みしても実行中のエージェントは停止しません。Native ターミナルは起動時に自動復元されます。
 - **エージェントセッションのリアルタイム監視**：実行中のセッションを **Needs You**（承認待ち／エラー）、**Working**、**Done**、**Idle** にグループ化し、Activity Bar バッジ、ステータスバー概要、承認要求や完了時の OS 通知を提供します。
-- **動的セッションタイトル同期（`/new`・`/clear` 対応）**：各ターミナル内で実際に動いているセッション（`omp` の TTY レコード、`claude` の PID セッションファイル、`agy`/`codex`/`pi` の開いているファイルハンドルと `/new` ベースライン）を解決し、サイドバー、Native タブ、XTerm Webview のタイトルをリアルタイムに更新します。
+- **動的セッションタイトル同期（`/new`・`/clear` 対応）**：各ターミナル内で実際に動いているセッション（`omp` の TTY レコード、`claude` の PID セッションファイル、`agy`/`codex`/`pi` の開いているファイルハンドルと `/new` ベースライン）を解決し、サイドバー、Native タブ、GPU Webview のタイトルをリアルタイムに更新します。
 - **Herdr Spaces とワークスペース同期**：`Herdr.app` の Spaces（`herdr.space`）と双方向同期し、Space の作成・名前変更、Space 内でのターミナル起動、未所属ターミナルの割り当てに対応します。
 - **リモート SSH マシン管理**：`~/.ssh/config` を読み取り、サイドバーと設定 UI からホストの追加・接続・ログイン、およびリモートホスト上の永続ターミナルや Space の起動を行えます。
 - **二重ターミナルホストモード**：
   - **モード A（`native`）**：VS Code ネイティブの `Pseudoterminal` による、ネイティブショートカット（`Cmd+F`、`Cmd+K`）、パネルのドラッグ＆ドロップ分割、タブタイトルの動的更新、クリック可能な `path:line` リンク。
-  - **モード B（`webview`）**：`@xterm/xterm` を内蔵した Webview による、共有 PTY サイズの正確な同期（`Fit: On/Off`）、フォーカス追跡、複数行ブラケットペースト、ファイルのドラッグ＆ドロップ（`@relative/path`）、`path:line` へのエディタジャンプ。
+  - **モード B（`webview`）**：restty による GPU Webview（WebGPU/WebGL2、エディター/パネルのマルチタブ ホスト、休止）で、共有 PTY サイズの正確な同期、フォーカス追跡、複数行ブラケットペースト、ファイルのドラッグ＆ドロップ（`@relative/path`）、`path:line` へのエディタジャンプを提供します。
 - **コード参照の送信**：エディタで範囲を選択し、右クリックから `Herdr Bridge: Send Reference (@path#L) to Terminal...` を実行すると、`@relative/path#Lstart-end` とスニペットがターミナルへ送信されます。同じプロジェクトのターミナルは自動で選ばれ、候補が複数ある場合のみクイックピックが開き、プロジェクトごとに選択先を記憶します。テキストは挿入されるだけで Enter は送信しません。
-- **ターミナルの選択範囲を転送**：VS Code ネイティブターミナルで範囲選択して `Herdr Bridge: Send Terminal Selection to Herdr Terminal...` を実行するか、内蔵 XTerm Webview で右クリックすると、別の Herdr ターミナルへ選択テキストを入力済みの状態で渡します（送信はしません）。転送元ターミナルは候補から除外されます。
-- **どこからでも新しいエージェント**：エディタ、ネイティブターミナル、XTerm Webview の右クリックから `Herdr Bridge: New Agent...` を選ぶと、Claude Code、Codex、Gemini CLI、OpenCode、OMP、Antigravity、Pi、Prime、Cursor CLI を現在のプロジェクト（または実行元ターミナルの cwd）で新しい永続ターミナルとして起動します。
+- **ターミナルの選択範囲を転送**：VS Code ネイティブターミナルで範囲選択して `Herdr Bridge: Send Terminal Selection to Herdr Terminal...` を実行すると、別の Herdr ターミナルへ選択テキストを入力済みの状態で渡します（送信はしません）。転送元ターミナルは候補から除外されます。
+- **どこからでも新しいエージェント**：エディタまたはネイティブターミナルの右クリックから `Herdr Bridge: New Agent...` を選ぶと、Claude Code、Codex、Gemini CLI、OpenCode、OMP、Antigravity、Pi、Prime、Cursor CLI を現在のプロジェクト（または実行元ターミナルの cwd）で新しい永続ターミナルとして起動します。
 
 ### Agent Resume Panel との連携
 
 **Herdr Core Bridge** と **[Agent Resume Panel](https://github.com/lucacicii/agent-resume-panel)**（[Marketplace](https://marketplace.visualstudio.com/items?itemName=lucacicii.agent-resume-panel-v2) · [Open VSX](https://open-vsx.org/extension/lucacicii/agent-resume-panel-v2)）は VS Code 上で補完的に連携します：
 
-- **Herdr Core Bridge** は**実行中のターミナル、SSH マシン、Space の管理**を担当します（`hc` デーモン接続、`working`/`blocked`/`done`/`idle` のライブ状態、Native と XTerm Webview の共有 PTY 接続、`@path#L` 参照送信）。
+- **Herdr Core Bridge** は**実行中のターミナル、SSH マシン、Space の管理**を担当します（`hc` デーモン接続、`working`/`blocked`/`done`/`idle` のライブ状態、Native と GPU Webview の共有 PTY 接続、`@path#L` 参照送信）。
 - **Agent Resume Panel** は**セッション履歴、GTD、知識の蓄積**を担当します（Codex、Claude Code、Antigravity、Grok、OpenCode、Pi、Prime Agent、OMP、Cursor の履歴インデックス、Markdown ノート、LLM 要約／自動リネーム／ハンドオフ）。
 
 両方の拡張機能をインストールすると、エディタ内の拡張 API を通じて自動的に接続されます：

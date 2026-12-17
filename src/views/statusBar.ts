@@ -19,7 +19,7 @@ export class HerdrStatusBar implements vscode.Disposable {
 
   update(): void {
     const state = this.hub.getConnectionState();
-    const modeLabel = this.terminals.getPreferredMode() === 'webview' ? 'XTerm' : 'Native';
+    const modeLabel = this.terminals.getPreferredMode() === 'webview' ? 'GPU' : 'Native';
     const count = this.hub.getTerminals().length;
     const blocked = this.hub.getBlockedCount();
 
@@ -51,7 +51,7 @@ export class HerdrStatusBar implements vscode.Disposable {
       this.item.tooltip = [
         `Connected to ${this.hub.client.getSocketPath()}`,
         `Terminals: ${count} · Sessions: ${summary.total} (needs you: ${summary.needsYou}, working: ${summary.working}, done: ${summary.done}, idle: ${summary.idle})`,
-        'Click to switch default terminal mode (Native / XTerm Webview).',
+        'Click to switch default terminal mode (Native / GPU Webview).',
       ].join('\n');
       return;
     }

@@ -777,7 +777,7 @@ export class SidebarWebviewProvider implements vscode.WebviewViewProvider, vscod
       preferredMode,
       modeLabel:
         preferredMode === 'webview'
-          ? t('XTerm Webview (Mode B)')
+          ? t('GPU Webview (Mode B)')
           : t('Native Terminal (Mode A)'),
       hcCli: env?.hcCli ?? { installed: false },
       daemon: env?.daemon ?? {
