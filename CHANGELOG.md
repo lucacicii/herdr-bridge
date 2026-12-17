@@ -10,6 +10,8 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 
 ### [Unreleased]
 
+### [0.8.0]
+
 #### Added
 
 - **GPU Webview terminal (restty)**: replaced the XTerm webview with a restty-based GPU terminal (WebGPU/WebGL2) supporting multi-tab editor and bottom-panel hosts, Kitty Graphics images, search, configurable fonts/ligatures/hinting, VS Code theme sync, hibernation, bracketed multiline paste, file drag-and-drop, and `path:line` navigation.
@@ -191,6 +193,8 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 
 ### [Unreleased]
 
+### [0.8.0]
+
 #### 新增
 
 - **restty GPU Webview 终端**：使用基于 restty（WebGPU/WebGL2）的多标签 GPU 终端替换原有 XTerm Webview，支持编辑器旁与底部面板宿主、Kitty Graphics 图片、搜索、字体/连字/微调配置、VS Code 主题同步、休眠保活、多行 Bracketed Paste、文件拖入以及 `path:line` 跳转。
@@ -371,6 +375,8 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 ## 日本語
 
 ### [Unreleased]
+
+### [0.8.0]
 
 #### 追加
 
