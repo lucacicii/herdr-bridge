@@ -6,6 +6,9 @@
   "publisher": "lucacicii",
   "icon": "resources/icon.png",
   "license": "MIT",
+  "sponsor": {
+    "url": "https://ko-fi.com/lucacicii"
+  },
   "homepage": "https://github.com/lucacicii/herdr-bridge#readme",
   "repository": {
     "type": "git",
@@ -438,6 +441,11 @@
       {
         "command": "herdrBridge.newAgent",
         "title": "%herdrBridge.command.newAgent%"
+      },
+      {
+        "command": "herdrBridge.support",
+        "title": "%herdrBridge.command.support%",
+        "icon": "$(heart)"
       },
       {
         "command": "herdrBridge.openSettings",

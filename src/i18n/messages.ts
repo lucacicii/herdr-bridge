@@ -581,4 +581,15 @@ export const DICTIONARY: Record<string, [zh: string, ja: string]> = {
   'General': ['常规', '一般'],
   'Terminal': ['终端', 'ターミナル'],
   'Connection': ['连接', '接続'],
+
+  // ── Support ────────────────────────────────────────────────────────────
+  'Herdr Bridge: Support the Author': ['Herdr Bridge：支持作者', 'Herdr Bridge：作者を支援'],
+  'Support the Author': ['支持作者', '作者を支援'],
+  'If this extension helps your workflow, you can support its development with Ko-fi or WeChat.': [
+    '如果这个扩展对你的工作有帮助，可以通过 Ko-fi 或微信赞赏支持作者。',
+    'この拡張機能がお役に立てば、Ko-fi または WeChat で作者を支援できます。',
+  ],
+  'Buy me a coffee on Ko-fi': ['在 Ko-fi 上请我喝咖啡', 'Ko-fi でコーヒーをごちそうする'],
+  'WeChat Tip': ['微信赞赏', 'WeChat 投げ銭'],
+  'Scan the QR code with WeChat to tip.': ['使用微信扫码赞赏。', 'WeChat で QR コードをスキャンして投げ銭できます。'],
 };

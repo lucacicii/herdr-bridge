@@ -95,6 +95,12 @@ pnpm run release <version>
 
 Releases go through `pnpm run release <version>` (or `patch` / `minor` / `major`): it bumps the version, moves the `[Unreleased]` CHANGELOG entries under the new heading in all three languages, runs the checks, commits, tags and pushes, then waits for the GitHub Actions release workflow and verifies the VS Code Marketplace, Open VSX and the GitHub Release. Use `--dry-run` to preview. Press `F5` in VS Code inside this folder to launch the Extension Development Host.
 
+### Support
+
+If **Herdr Core Bridge** saves you time, consider buying me a beer:
+
+- [Ko-fi](https://ko-fi.com/lucacicii)
+
 ---
 
 ## 中文
@@ -161,6 +167,12 @@ pnpm run release <version>
 
 发版执行 `pnpm run release <版本号>`（或 `patch` / `minor` / `major`）：自动改版本号、把三语 `[Unreleased]` 内容落到新版本标题下、跑检查、提交、打 tag 推送，然后等待 GitHub Actions 发版流程并核对 VS Code Marketplace、Open VSX 与 GitHub Release；加 `--dry-run` 可只预览。在 VS Code 中打开本项目目录，直接按 `F5` 即可启动 Extension Development Host 进行调试。
 
+### 支持作者
+
+如果 **Herdr Core Bridge** 对你有帮助，欢迎请作者喝杯冰啤酒 🍺
+
+<img src="https://raw.githubusercontent.com/lucacicii/herdr-bridge/main/resources/wechat-tip.jpg" alt="微信赞赏码" width="260">
+
 ---
 
 ## 日本語
@@ -226,3 +238,9 @@ pnpm run release <version>
 ```
 
 リリースは `pnpm run release <version>`（または `patch` / `minor` / `major`）で実行します。バージョン更新、3 言語の `[Unreleased]` を新しい見出しへ移動、各種チェック、コミット、タグ作成とプッシュを行い、GitHub Actions のリリースワークフロー完了を待って VS Code Marketplace / Open VSX / GitHub Release を検証します。`--dry-run` で事前確認できます。VS Code でこのフォルダを開き `F5` を押すと Extension Development Host が起動します。
+
+### サポート
+
+**Herdr Core Bridge** がお役に立てば、開発者にビールを一杯おごることをご検討ください:
+
+- [Ko-fi](https://ko-fi.com/lucacicii)

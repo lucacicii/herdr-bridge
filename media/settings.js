@@ -80,6 +80,7 @@
   const linkVsCodeBtn = document.getElementById('settings-link-vscode');
   const linkDocumentationBtn = document.getElementById('settings-link-documentation');
   const linkReportIssueBtn = document.getElementById('settings-link-report-issue');
+  const linkSupportBtn = document.getElementById('settings-link-support');
 
   const EXTRA_SECTIONS = [
     {
@@ -1123,6 +1124,10 @@
     if (docLinks.reportIssue) {
       vscode.postMessage({ type: 'openExternal', href: docLinks.reportIssue });
     }
+  });
+
+  linkSupportBtn?.addEventListener('click', () => {
+    vscode.postMessage({ type: 'openSupport' });
   });
 
   document.addEventListener('keydown', (event) => {

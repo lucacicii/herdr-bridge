@@ -28,6 +28,7 @@
   "herdrBridge.command.renameSpace": "スペース名を変更",
   "herdrBridge.command.sendSelectionToTerminal": "Herdr Bridge：参照（@path#L）をターミナルへ送信…",
   "herdrBridge.command.sendTerminalSelection": "Herdr Bridge：ターミナルの選択範囲を Herdr ターミナルへ送信…",
+  "herdrBridge.command.support": "Herdr Bridge：作者を支援",
   "herdrBridge.command.setGtdInArp": "Agent Resume で GTD ステータスを設定",
   "herdrBridge.command.startDaemon": "Herdr Bridge：herdr-core デーモンを起動",
   "herdrBridge.command.switchMode": "Herdr Bridge：ターミナルモードを切り替え（ネイティブ / GPU Webview）",

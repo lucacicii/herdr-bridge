@@ -28,6 +28,7 @@
   "herdrBridge.command.renameSpace": "重命名空间",
   "herdrBridge.command.sendSelectionToTerminal": "Herdr Bridge：发送引用（@path#L）到终端…",
   "herdrBridge.command.sendTerminalSelection": "Herdr Bridge：发送终端选区到 Herdr 终端…",
+  "herdrBridge.command.support": "Herdr Bridge：支持作者",
   "herdrBridge.command.setGtdInArp": "在 Agent Resume 中设置 GTD 状态",
   "herdrBridge.command.startDaemon": "Herdr Bridge：启动 herdr-core 守护进程",
   "herdrBridge.command.switchMode": "Herdr Bridge：切换终端模式（原生 / GPU Webview）",

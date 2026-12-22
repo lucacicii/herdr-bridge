@@ -10,6 +10,10 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 
 ### [Unreleased]
 
+#### Added
+
+- **Support the author**: a heart button in the Spaces toolbar (after a separator beside Settings), a Support the Author link in the Settings footer, and the `Herdr Bridge: Support the Author` command open a support panel with Ko-fi and the WeChat tip QR code; the README and GitHub FUNDING configuration now include Ko-fi.
+
 ### [0.8.0]
 
 #### Added
@@ -193,6 +197,10 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 
 ### [Unreleased]
 
+#### 新增
+
+- **支持作者**：Spaces 工具栏在「设置」旁的分隔线后新增心形按钮，设置页页脚新增「支持作者」入口，`Herdr Bridge：支持作者` 命令会打开支持面板，提供 Ko-fi 与微信赞赏码；README 与 GitHub FUNDING 配置同步加入 Ko-fi 链接。
+
 ### [0.8.0]
 
 #### 新增
@@ -375,6 +383,10 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 ## 日本語
 
 ### [Unreleased]
+
+#### 追加
+
+- **作者支援**：Spaces ツールバーの設定ボタンの隣（区切り線の後）にハートボタンを追加し、設定フッターに「作者を支援」リンク、`Herdr Bridge：作者を支援` コマンドで Ko-fi と WeChat 投げ銭 QR コードを表示する支援パネルを開けるようにしました。README と GitHub FUNDING 設定に Ko-fi リンクを追加しました。
 
 ### [0.8.0]
 

@@ -389,6 +389,9 @@ export class SidebarWebviewProvider implements vscode.WebviewViewProvider, vscod
       case 'openSettings':
         await vscode.commands.executeCommand('herdrBridge.openSettings');
         return;
+      case 'openSupport':
+        await vscode.commands.executeCommand('herdrBridge.support');
+        return;
       case 'addMachine':
         await vscode.commands.executeCommand('herdrBridge.addMachine');
         return;

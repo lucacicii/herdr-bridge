@@ -118,6 +118,8 @@
         '<g transform="translate(0.5 0.5) scale(0.625)" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g>',
       more:
         '<circle cx="3.5" cy="8" r="1.2" fill="currentColor"/><circle cx="8" cy="8" r="1.2" fill="currentColor"/><circle cx="12.5" cy="8" r="1.2" fill="currentColor"/>',
+      heart:
+        '<path d="M8 13.2S2.5 9.9 2.5 5.9A2.75 2.75 0 0 1 8 4.25a2.75 2.75 0 0 1 5.5 1.65C13.5 9.9 8 13.2 8 13.2z"/>',
       edit:
         '<path d="M10.8 2.6l2.6 2.6L5.6 13H3v-2.6z" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linejoin="round"/>',
       move:
@@ -145,6 +147,9 @@
     svg.setAttribute('viewBox', '0 0 16 16');
     svg.setAttribute('aria-hidden', 'true');
     svg.innerHTML = paths[name] || paths.more;
+    if (name === 'heart') {
+      svg.classList.add('icon-heart');
+    }
     return svg;
   }
 
@@ -497,6 +502,15 @@
     rightGroup.appendChild(
       createIconBtn('settings', t('Extension Settings'), () => {
         vscode.postMessage({ type: 'toolbarAction', action: 'openSettings' });
+      })
+    );
+    const supportDivider = document.createElement('span');
+    supportDivider.className = 'toolbar-divider';
+    supportDivider.setAttribute('aria-hidden', 'true');
+    rightGroup.appendChild(supportDivider);
+    rightGroup.appendChild(
+      createIconBtn('heart', t('Support the Author'), () => {
+        vscode.postMessage({ type: 'toolbarAction', action: 'openSupport' });
       })
     );
 

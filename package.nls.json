@@ -28,6 +28,7 @@
   "herdrBridge.command.renameSpace": "Rename Space",
   "herdrBridge.command.sendSelectionToTerminal": "Herdr Bridge: Send Reference (@path#L) to Terminal...",
   "herdrBridge.command.sendTerminalSelection": "Herdr Bridge: Send Terminal Selection to Herdr Terminal...",
+  "herdrBridge.command.support": "Herdr Bridge: Support the Author",
   "herdrBridge.command.setGtdInArp": "Set GTD Status in Agent Resume",
   "herdrBridge.command.startDaemon": "Herdr Bridge: Start herdr-core Daemon",
   "herdrBridge.command.switchMode": "Herdr Bridge: Switch Terminal Mode (Native / GPU Webview)",

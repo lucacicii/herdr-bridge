@@ -24,6 +24,7 @@ import {
   type NotificationLevel,
 } from './hub/sessionMonitor';
 import { SettingsPanelController } from './settings/settingsPanel';
+import { openSupportPanel, refreshSupportPanel } from './support/supportPanel';
 import { TerminalManager } from './terminal/manager';
 import { HERDR_WEBVIEW_VIEW_TYPE, TERMINAL_PANEL_VIEW_ID } from './terminal/terminalPanelView';
 import { formatTerminalDisplayName, type TerminalLocation, type TerminalMode } from './terminal/types';
@@ -241,6 +242,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
         statusBar.update();
         sidebarProvider.reloadForLocaleChange();
         void settingsPanel.reloadForLocaleChange();
+        refreshSupportPanel(context);
       }
       if (e.affectsConfiguration('herdrBridge.socketPath')) {
         hub.setSocketPath(getConfiguredSocketPath());
@@ -744,6 +746,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
     vscode.commands.registerCommand('herdrBridge.newAgent', (arg?: unknown) =>
       startNewAgent(hub, terminalManager, arg)
     ),
+    vscode.commands.registerCommand('herdrBridge.support', () => openSupportPanel(context)),
     vscode.commands.registerCommand('herdrBridge.openSettings', () => settingsPanel.open()),
     vscode.commands.registerCommand('herdrBridge.addMachine', () => settingsPanel.open('machines')),
     vscode.commands.registerCommand('herdrBridge.manageMachines', () =>

@@ -242,6 +242,10 @@ export class SettingsPanelController implements vscode.Disposable {
         );
         return;
 
+      case 'openSupport':
+        await vscode.commands.executeCommand('herdrBridge.support');
+        return;
+
       case 'openExternal':
         if (typeof message.href === 'string' && message.href.startsWith('https://')) {
           await vscode.env.openExternal(vscode.Uri.parse(message.href));

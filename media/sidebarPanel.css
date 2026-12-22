@@ -121,6 +121,14 @@ body {
   min-width: 0;
 }
 
+.toolbar-divider {
+  width: 1px;
+  height: 14px;
+  margin: 0 2px;
+  background: var(--vscode-menu-separatorBackground, var(--vscode-panel-border, rgba(128, 128, 128, 0.25)));
+  flex: 0 0 auto;
+}
+
 .icon-btn {
   appearance: none;
   border: none;
@@ -154,6 +162,18 @@ body {
   width: 14px;
   height: 14px;
   display: block;
+}
+
+.icon-heart path {
+  fill: var(--vscode-charts-red, #e5484d);
+  stroke: var(--vscode-charts-red, #e5484d);
+  stroke-width: 0.6;
+}
+
+body.vscode-high-contrast .icon-heart path,
+body.vscode-high-contrast-light .icon-heart path {
+  fill: currentColor;
+  stroke: currentColor;
 }
 
 .mode-pill-btn {
