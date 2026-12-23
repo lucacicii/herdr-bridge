@@ -1109,4 +1109,69 @@ function rowHoverButtonLabels(row) {
   assert.equal(parseFloat(menu.style.left), 125, 'parent menu stays put across submenu opens');
 }
 
+// Working sessions use a spinner in both tabs, while group headers keep their static dots.
+{
+  const h = createSidebarHarness();
+  h.sendMessage({
+    ...makeSidebarState(),
+    activeTab: 'sessions',
+    sessionsTab: {
+      summary: { needsYou: 0, working: 1, done: 1, total: 2 },
+      buckets: [
+        {
+          bucket: 'working',
+          label: 'Working',
+          count: 1,
+          expanded: true,
+          items: [makeTerminal({ address: 'w1', label: 'Working Session', statusKind: 'working' })],
+        },
+        {
+          bucket: 'done',
+          label: 'Done',
+          count: 1,
+          expanded: true,
+          items: [makeTerminal({ address: 'd1', label: 'Done Session', statusKind: 'done' })],
+        },
+      ],
+    },
+  });
+
+  const tree = h.elements.get('tree-root');
+  const workingRow = findRowByLabel(tree, 'Working Session');
+  assert.ok(workingRow, 'working session row should render');
+  assert.equal(workingRow.querySelectorAll('.herdr-spinner').length, 1, 'working session row uses spinner');
+  assert.equal(workingRow.querySelectorAll('.herdr-dot').length, 0, 'working session row has no dot');
+
+  const workingHeader = findRowByLabel(tree, 'Working');
+  assert.ok(workingHeader, 'working bucket header should render');
+  assert.equal(workingHeader.querySelectorAll('.herdr-dot.working').length, 1, 'bucket header keeps dot');
+  assert.equal(workingHeader.querySelectorAll('.herdr-spinner').length, 0, 'bucket header has no spinner');
+
+  const doneRow = findRowByLabel(tree, 'Done Session');
+  assert.equal(doneRow.querySelectorAll('.herdr-dot.done').length, 1, 'done row keeps dot');
+  assert.equal(doneRow.querySelectorAll('.herdr-spinner').length, 0, 'done row has no spinner');
+
+  h.sendMessage(
+    makeSidebarState({
+      activeTab: 'spaces',
+      spaces: [
+        makeSpace({
+          statusKind: 'working',
+          terminals: [
+            makeTerminal({ address: 'w2', label: 'Space Working', statusKind: 'working' }),
+          ],
+        }),
+      ],
+    })
+  );
+  const spaceRow = findRowByLabel(h.elements.get('tree-root'), 'Space Working');
+  assert.ok(spaceRow, 'spaces working row should render');
+  assert.equal(spaceRow.querySelectorAll('.herdr-spinner').length, 1, 'spaces tab uses spinner');
+  assert.equal(spaceRow.querySelectorAll('.herdr-dot').length, 0, 'spaces working row has no dot');
+
+  const spaceHeader = findRowByLabel(h.elements.get('tree-root'), 'GitHub');
+  assert.equal(spaceHeader.querySelectorAll('.herdr-dot.working').length, 1, 'space header keeps dot');
+  assert.equal(spaceHeader.querySelectorAll('.herdr-spinner').length, 0, 'space header has no spinner');
+}
+
 console.log('All sidebar-menu-and-settings tests passed.');

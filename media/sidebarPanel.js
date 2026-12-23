@@ -797,9 +797,17 @@
       pill.textContent = term.isAcp ? 'ACP' : 'ARP';
       badges.appendChild(pill);
     }
-    const dot = document.createElement('span');
-    dot.className = `herdr-dot ${term.statusKind}`;
-    badges.appendChild(dot);
+    if (term.statusKind === 'working') {
+      const spinner = document.createElement('span');
+      spinner.className = 'herdr-spinner';
+      spinner.setAttribute('aria-hidden', 'true');
+      spinner.style.animationDelay = `-${Date.now() % 900}ms`;
+      badges.appendChild(spinner);
+    } else {
+      const dot = document.createElement('span');
+      dot.className = `herdr-dot ${term.statusKind}`;
+      badges.appendChild(dot);
+    }
     row.appendChild(badges);
 
     const actionsWrap = document.createElement('div');

@@ -401,6 +401,29 @@ body.vscode-high-contrast-light .provider-icon-dark {
   background: var(--vscode-charts-red, #ef4444);
 }
 
+.herdr-spinner {
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--vscode-charts-blue, #3b82f6);
+  border-bottom-color: transparent;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  animation: herdr-spin 0.9s linear infinite;
+}
+
+@keyframes herdr-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .herdr-spinner {
+    animation: none;
+  }
+}
+
 .pill-tag {
   font-size: 10px;
   line-height: 1.2;
