@@ -243,7 +243,8 @@
               "openNoteInArp",
               "setGtdInArp",
               "linkToArpSession",
-              "unlinkFromArpSession"
+              "unlinkFromArpSession",
+              "restoreInNewWindow"
             ]
           },
           "default": [
@@ -251,7 +252,8 @@
             "openTerminalWebview",
             "adoptTerminalToSpace",
             "interruptTerminal",
-            "killTerminal"
+            "killTerminal",
+            "restoreInNewWindow"
           ],
           "description": "%herdrBridge.config.terminalMenu.mainActions%"
         },
@@ -269,7 +271,8 @@
               "openNoteInArp",
               "setGtdInArp",
               "linkToArpSession",
-              "unlinkFromArpSession"
+              "unlinkFromArpSession",
+              "restoreInNewWindow"
             ]
           },
           "default": [
@@ -282,7 +285,8 @@
             "openNoteInArp",
             "setGtdInArp",
             "linkToArpSession",
-            "unlinkFromArpSession"
+            "unlinkFromArpSession",
+            "restoreInNewWindow"
           ],
           "description": "%herdrBridge.config.terminalMenu.itemOrder%"
         },
@@ -429,6 +433,11 @@
         "command": "herdrBridge.unlinkFromArpSession",
         "title": "%herdrBridge.command.unlinkFromArpSession%",
         "icon": "$(debug-disconnect)"
+      },
+      {
+        "command": "herdrBridge.restoreInNewWindow",
+        "title": "%herdrBridge.command.restoreInNewWindow%",
+        "icon": "$(multiple-windows)"
       },
       {
         "command": "herdrBridge.sendSelectionToTerminal",

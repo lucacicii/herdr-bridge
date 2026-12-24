@@ -11,6 +11,10 @@ import {
 } from './commands/arpBridge';
 import { sendEditorReferenceToTerminal } from './commands/editorRefs';
 import { startNewAgent } from './commands/newAgent';
+import {
+  consumePendingSessionRestore,
+  restoreSessionInNewWindow,
+} from './commands/sessionRestore';
 import { sendNativeTerminalSelection } from './commands/terminalSelection';
 import { findHcBinary } from './hc/detector';
 import type { HcTerminal, HerdrSpace } from './hc/types';
@@ -731,6 +735,28 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
       unlinkTerminalFromArpSession(arpLabelTarget, resolveTerminalFromArg(hub, arg), arpResolver)
     ),
 
+    vscode.commands.registerCommand('herdrBridge.restoreInNewWindow', async (arg) => {
+      const term = resolveTerminalFromArg(hub, arg);
+      if (!term) {
+        void vscode.window.showWarningMessage(t('Session is no longer available.'));
+        return;
+      }
+      const arpSession = arpResolver.resolveForTerminal(term);
+      if (arpSession && isArpInstalled()) {
+        try {
+          await vscode.commands.executeCommand('agentResume.openProject', arpSession);
+          return;
+        } catch {
+          // Older Agent Resume Panel builds lack openProject; fall through to live restore.
+        }
+      }
+      await restoreSessionInNewWindow({
+        state: context.globalState,
+        term,
+        arpProjectPath: arpSession?.projectPath,
+      });
+    }),
+
     vscode.commands.registerCommand('herdrBridge.sendSelectionToTerminal', (arg?: unknown) =>
       sendEditorReferenceToTerminal(hub, terminalManager, context.globalState, terminalLabel, arg)
     ),
@@ -815,9 +841,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<HerdrB
   terminalManager.syncArpHostAvailability();
   hubInitPromise = hub.initialize(getAutoStartConfig());
   void hubInitPromise
-    .then(() => {
+    .then(async () => {
       terminalManager.syncArpHostAvailability();
-      return terminalManager.restorePersistedTerminals();
+      await terminalManager.restorePersistedTerminals();
+      await consumePendingSessionRestore({
+        state: context.globalState,
+        hub,
+        openTerminal: (address) => terminalManager.openTerminal(address),
+      });
     })
     .catch(() => undefined);
   return createHerdrBridgeApi(hub, terminalManager);

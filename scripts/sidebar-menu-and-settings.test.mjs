@@ -275,6 +275,7 @@ const TERMINAL_ORDER = [
   'setGtdInArp',
   'linkToArpSession',
   'unlinkFromArpSession',
+  'restoreInNewWindow',
 ];
 
 const TERMINAL_DEFAULT_MAIN = [
@@ -283,6 +284,7 @@ const TERMINAL_DEFAULT_MAIN = [
   'adoptTerminalToSpace',
   'interruptTerminal',
   'killTerminal',
+  'restoreInNewWindow',
 ];
 
 const TERMINAL_LABELS = {
@@ -296,6 +298,7 @@ const TERMINAL_LABELS = {
   setGtdInArp: 'Set GTD Status in Agent Resume',
   linkToArpSession: 'Link Terminal to Agent Resume Session…',
   unlinkFromArpSession: 'Unlink Terminal from Agent Resume Session',
+  restoreInNewWindow: 'Restore Session in New VS Code Window',
 };
 
 const TERMINAL_BADGES = {
@@ -447,6 +450,7 @@ function rowHoverButtonLabels(row) {
     'Open in GPU Webview (Mode B)',
     'Interrupt (Ctrl+C)',
     'Kill Terminal',
+    'Restore Session in New VS Code Window',
     'More actions',
   ]);
 
@@ -462,6 +466,7 @@ function rowHoverButtonLabels(row) {
       'Open in GPU Webview (Mode B)',
       'Interrupt (Ctrl+C)',
       'Kill Terminal',
+      'Restore Session in New VS Code Window',
       'Show More',
       'Customize Terminal Menu',
     ]
@@ -504,6 +509,7 @@ function rowHoverButtonLabels(row) {
     'setGtdInArp',
     'linkToArpSession',
     'unlinkFromArpSession',
+    'restoreInNewWindow',
   ];
   h.sendMessage(
     makeSidebarState({
@@ -545,6 +551,7 @@ function rowHoverButtonLabels(row) {
       'Open Session Note in Agent Resume',
       'Set GTD Status in Agent Resume',
       'Link Terminal to Agent Resume Session…',
+      'Restore Session in New VS Code Window',
     ],
     'hasArpLink=false should hide unlinkFromArpSession and keep killTerminal in Show More'
   );
@@ -583,6 +590,7 @@ function rowHoverButtonLabels(row) {
       'Adopt into Space…',
       'Interrupt (Ctrl+C)',
       'Kill Terminal',
+      'Restore Session in New VS Code Window',
     ]
   );
 }
@@ -607,6 +615,7 @@ function rowHoverButtonLabels(row) {
       'Open in GPU Webview (Mode B)',
       'Interrupt (Ctrl+C)',
       'Kill Terminal',
+      'Restore Session in New VS Code Window',
       'Customize Terminal Menu',
     ]
   );
@@ -859,7 +868,7 @@ function rowHoverButtonLabels(row) {
   );
 
   const terminalRows = h.elements.get('terminal-menu-list').querySelectorAll('.menu-editor-row');
-  assert.equal(terminalRows.length, 10, 'all 10 terminal actions should render');
+  assert.equal(terminalRows.length, 11, 'all 11 terminal actions should render');
 
   const previewRowBefore = terminalRows[5];
   assert.equal(previewRowBefore.dataset.action, 'previewInArp');
@@ -964,12 +973,14 @@ function rowHoverButtonLabels(row) {
       'setGtdInArp',
       'linkToArpSession',
       'unlinkFromArpSession',
+      'restoreInNewWindow',
     ],
     checked: [
       'openTerminalNative',
       'openTerminalWebview',
       'adoptTerminalToSpace',
       'interruptTerminal',
+      'restoreInNewWindow',
       'previewInArp',
     ],
   });

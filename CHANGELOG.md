@@ -13,6 +13,7 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 #### Added
 
 - **Working session spinner**: working terminal rows in the sidebar Sessions and Spaces & Terminals tabs show a spinning loading ring instead of a static blue dot; group and space headers keep their status dots.
+- **Restore session in new VS Code window**: right-click a session row to reopen its project folder in a new VS Code window and restore or resume the session there via Agent Resume Panel when linked, or restore the same live terminal otherwise.
 
 ### [0.9.0]
 
@@ -206,6 +207,7 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 #### 新增
 
 - **运行中会话加载图标**：侧边栏「会话」页与「空间与终端」页中运行中的会话行以旋转加载环替代静态蓝点；分组标题与空间行保持原状态点。
+- **恢复到 VS Code 新窗口**：右键会话行，可在新的 VS Code 窗口中打开其项目文件夹；已关联 Agent Resume Panel 的会话由其恢复或重新拉起，否则恢复同一个运行中的终端。
 
 ### [0.9.0]
 
@@ -399,6 +401,7 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 #### 追加
 
 - **実行中セッションのローディングアイコン**：サイドバーの「セッション」タブと「スペースとターミナル」タブで実行中のターミナル行を静的な青いドットから回転するローディングリングに変更しました。グループ見出しとスペース行は従来のステータスドットを維持します。
+- **新しい VS Code ウィンドウでセッションを復元**：セッション行を右クリックすると、プロジェクトフォルダーを新しい VS Code ウィンドウで開き、Agent Resume Panel に関連付けられているセッションはそこで復元・再開し、それ以外は実行中の同じターミナルを復元します。
 
 ### [0.9.0]
 

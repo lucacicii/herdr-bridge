@@ -108,6 +108,8 @@
         '<rect x="2" y="3" width="12" height="10" rx="1.4" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M4.5 6.2L6.8 8l-2.3 1.8M7.8 10h3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
       window:
         '<rect x="2" y="3" width="12" height="10" rx="1.4" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M2 5.8h12" stroke="currentColor" stroke-width="1.2"/>',
+      newWindow:
+        '<rect x="1.8" y="4.2" width="9.5" height="8.5" rx="1.2" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M11.3 3.2h2.9v2.9M14.2 3.2l-4.4 4.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
       swap:
         '<path d="M3 5.5h9.5M10 3l2.5 2.5L10 8M13 10.5H3.5M6 8l-2.5 2.5L6 13" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
       refresh:
@@ -529,6 +531,7 @@
     'setGtdInArp',
     'linkToArpSession',
     'unlinkFromArpSession',
+    'restoreInNewWindow',
   ];
   const DEFAULT_TERMINAL_MAIN_ACTIONS = [
     'openTerminalNative',
@@ -536,6 +539,7 @@
     'adoptTerminalToSpace',
     'interruptTerminal',
     'killTerminal',
+    'restoreInNewWindow',
   ];
   const DEFAULT_TERMINAL_LABELS = {
     openTerminalNative: 'Open in Native Terminal (Mode A)',
@@ -548,6 +552,7 @@
     setGtdInArp: 'Set GTD Status in Agent Resume',
     linkToArpSession: 'Link Terminal to Agent Resume Session…',
     unlinkFromArpSession: 'Unlink Terminal from Agent Resume Session',
+    restoreInNewWindow: 'Restore Session in New VS Code Window',
   };
 
   const DEFAULT_SPACE_ORDER = [
@@ -698,6 +703,8 @@
         return 'link';
       case 'unlinkFromArpSession':
         return 'unlink';
+      case 'restoreInNewWindow':
+        return 'newWindow';
       default:
         return 'more';
     }

@@ -26,6 +26,7 @@
   "herdrBridge.command.previewInArp": "Preview Transcript in Agent Resume",
   "herdrBridge.command.refresh": "Herdr Bridge: Refresh",
   "herdrBridge.command.renameSpace": "Rename Space",
+  "herdrBridge.command.restoreInNewWindow": "Restore Session in New VS Code Window",
   "herdrBridge.command.sendSelectionToTerminal": "Herdr Bridge: Send Reference (@path#L) to Terminal...",
   "herdrBridge.command.sendTerminalSelection": "Herdr Bridge: Send Terminal Selection to Herdr Terminal...",
   "herdrBridge.command.support": "Herdr Bridge: Support the Author",

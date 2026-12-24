@@ -503,6 +503,7 @@ export class SidebarWebviewProvider implements vscode.WebviewViewProvider, vscod
       setGtdInArp: 'herdrBridge.setGtdInArp',
       linkToArpSession: 'herdrBridge.linkToArpSession',
       unlinkFromArpSession: 'herdrBridge.unlinkFromArpSession',
+      restoreInNewWindow: 'herdrBridge.restoreInNewWindow',
     };
     const cmd = cmdMap[action];
     if (cmd) {

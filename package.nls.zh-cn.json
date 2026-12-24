@@ -26,6 +26,7 @@
   "herdrBridge.command.previewInArp": "在 Agent Resume 中预览对话记录",
   "herdrBridge.command.refresh": "Herdr Bridge：刷新",
   "herdrBridge.command.renameSpace": "重命名空间",
+  "herdrBridge.command.restoreInNewWindow": "恢复到 VS Code 新窗口",
   "herdrBridge.command.sendSelectionToTerminal": "Herdr Bridge：发送引用（@path#L）到终端…",
   "herdrBridge.command.sendTerminalSelection": "Herdr Bridge：发送终端选区到 Herdr 终端…",
   "herdrBridge.command.support": "Herdr Bridge：支持作者",

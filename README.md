@@ -52,6 +52,7 @@ When both extensions are installed, they automatically connect via an in-editor 
 - **Readable Dynamic Session Titles**: Herdr Core Bridge displays matched session titles from Agent Resume Panel across sidebar views, Native terminal tabs, and Webview panels — updating dynamically on `/new`, `/clear`, or auto-rename.
 - **One-Click Context Actions**: Right-click any terminal in Herdr Bridge to **Preview**, **Open Note**, or **Set GTD Status** directly in Agent Resume Panel.
 - **Manual Link / Unlink**: Right-click any terminal to **Link Terminal to Agent Resume Session...** or unlink it with conflict protection.
+- **Restore in New VS Code Window**: right-click a session row to reopen its project folder in a new VS Code window and restore or resume the session there.
 - **Seamless Resume & Dispatch**: Agent Resume Panel displays live Herdr status badges in its tree views, auto-resumes Herdr-tracked sessions through Herdr Core Bridge, and syncs project aliases to Herdr Space names.
 - **ACP Chat Sessions in the Live Status Board**: terminals hosting Agent Resume Panel's `arp-acp` chat runtime are recognised as agent terminals, so every ACP conversation reports its live `working` / `blocked` / `done` / `idle` state in the same Needs You / Working / Done / Idle groups, title sync, and notifications as CLI agents. The chat runtime, the `arp.acp.*` terminal labels and the ACP view all come from **Agent Resume Panel** (`agentResume.openChatSession`); without it those terminals behave as plain PTYs, and ACP terminals on remote SSH machines stay out of the board.
 
@@ -132,6 +133,7 @@ If **Herdr Core Bridge** saves you time, consider buying me a beer:
 
 - **动态可读会话标题同步**：Herdr Core Bridge 会实时匹配 Agent Resume Panel 中的会话标题并展示在侧边栏、Native 终端 Tab 和 Webview 面板上；在终端内新建或执行 `/new` 时自动切换为新会话标题。
 - **终端右键快捷操作**：在 Herdr Bridge 终端列表右键即可直接调用 Agent Resume Panel 打开**会话预览**、**Markdown 笔记**或设置 **GTD 状态**。
+- **恢复到 VS Code 新窗口**：右键会话行，可在新的 VS Code 窗口中打开其项目文件夹并恢复或重新拉起该会话。
 - **手动关联 / 解除关联**：支持右键将任意终端手动绑定或解绑到指定 Agent Resume 会话，并提供冲突校验保护。
 - **无缝恢复与别名同步**：Agent Resume Panel 侧边栏会实时展示 Herdr 运行状态徽标、自动通过 Herdr Core Bridge 恢复会话，并将项目别名自动同步为 Herdr Space 名称。
 - **ACP 对话纳入实时状态看板**：承载 Agent Resume Panel 的 `arp-acp` 对话运行时的终端会被识别为 Agent 终端，每个 ACP 对话都会以 `working` / `blocked` / `done` / `idle` 状态出现在与 CLI Agent 相同的 Needs You / Working / Done / Idle 分组中，并共享标题同步与状态跃迁通知。对话运行时、`arp.acp.*` 终端标签与 ACP 视图都由 **Agent Resume Panel** 提供（`agentResume.openChatSession`）；未安装时这类终端按普通 PTY 处理，远程 SSH 主机上的 ACP 终端不进入状态看板。
@@ -205,6 +207,7 @@ pnpm run release <version>
 - **読みやすい動的セッションタイトル**：Agent Resume Panel が照合したセッションタイトルを、サイドバー、Native ターミナルタブ、Webview パネルに表示し、`/new`・`/clear`・自動リネーム時に即座に更新します。
 - **ワンクリックのコンテキストアクション**：Herdr Bridge のターミナルを右クリックして、Agent Resume Panel の**プレビュー**、**Markdown ノート**、**GTD ステータス設定**を直接実行できます。
 - **手動リンク／リンク解除**：任意のターミナルを Agent Resume セッションにリンク、または競合保護付きでリンク解除できます。
+- **新しい VS Code ウィンドウで復元**：セッション行を右クリックすると、プロジェクトフォルダーを新しい VS Code ウィンドウで開き、そのセッションを復元または再開します。
 - **シームレスな復元とエイリアス同期**：Agent Resume Panel のツリーには Herdr のライブ状態バッジが表示され、Herdr Core Bridge 経由でセッションを復元し、プロジェクトのエイリアスを Herdr Space 名に同期します。
 - **ACP チャットをライブ状態ボードに統合**：Agent Resume Panel の `arp-acp` チャットランタイムをホストするターミナルはエージェントターミナルとして認識され、各 ACP 会話の `working` / `blocked` / `done` / `idle` 状態が CLI エージェントと同じ Needs You / Working / Done / Idle グループに表示されます。タイトル同期と状態遷移通知も共通です。チャットランタイム、`arp.acp.*` ターミナルラベル、ACP ビューはいずれも **Agent Resume Panel**（`agentResume.openChatSession`）が提供します。未インストールの場合、これらのターミナルは通常の PTY として扱われ、リモート SSH マシン上の ACP ターミナルはボードに表示されません。
 

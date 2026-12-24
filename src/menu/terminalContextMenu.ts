@@ -10,7 +10,8 @@ export type TerminalMenuAction =
   | 'openNoteInArp'
   | 'setGtdInArp'
   | 'linkToArpSession'
-  | 'unlinkFromArpSession';
+  | 'unlinkFromArpSession'
+  | 'restoreInNewWindow';
 
 export const ALL_TERMINAL_MENU_ACTIONS: TerminalMenuAction[] = [
   'openTerminalNative',
@@ -23,6 +24,7 @@ export const ALL_TERMINAL_MENU_ACTIONS: TerminalMenuAction[] = [
   'setGtdInArp',
   'linkToArpSession',
   'unlinkFromArpSession',
+  'restoreInNewWindow',
 ];
 
 export const DEFAULT_MAIN_TERMINAL_ACTIONS: TerminalMenuAction[] = [
@@ -31,6 +33,7 @@ export const DEFAULT_MAIN_TERMINAL_ACTIONS: TerminalMenuAction[] = [
   'adoptTerminalToSpace',
   'interruptTerminal',
   'killTerminal',
+  'restoreInNewWindow',
 ];
 
 export const TERMINAL_MENU_ACTION_LABELS: Record<TerminalMenuAction, string> = {
@@ -44,6 +47,7 @@ export const TERMINAL_MENU_ACTION_LABELS: Record<TerminalMenuAction, string> = {
   setGtdInArp: 'Set GTD Status in Agent Resume',
   linkToArpSession: 'Link Terminal to Agent Resume Session…',
   unlinkFromArpSession: 'Unlink Terminal from Agent Resume Session',
+  restoreInNewWindow: 'Restore Session in New VS Code Window',
 };
 
 export const TERMINAL_MENU_ACTION_BADGES: Partial<Record<TerminalMenuAction, string>> = {

@@ -26,6 +26,7 @@
   "herdrBridge.command.previewInArp": "Agent Resume でトランスクリプトをプレビュー",
   "herdrBridge.command.refresh": "Herdr Bridge：更新",
   "herdrBridge.command.renameSpace": "スペース名を変更",
+  "herdrBridge.command.restoreInNewWindow": "セッションを新しい VS Code ウィンドウで復元",
   "herdrBridge.command.sendSelectionToTerminal": "Herdr Bridge：参照（@path#L）をターミナルへ送信…",
   "herdrBridge.command.sendTerminalSelection": "Herdr Bridge：ターミナルの選択範囲を Herdr ターミナルへ送信…",
   "herdrBridge.command.support": "Herdr Bridge：作者を支援",
