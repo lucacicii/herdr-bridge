@@ -10,6 +10,8 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 
 ### [Unreleased]
 
+### [0.10.0]
+
 #### Added
 
 - **Working session spinner**: working terminal rows in the sidebar Sessions and Spaces & Terminals tabs show a spinning loading ring instead of a static blue dot; group and space headers keep their status dots.
@@ -204,6 +206,8 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 
 ### [Unreleased]
 
+### [0.10.0]
+
 #### 新增
 
 - **运行中会话加载图标**：侧边栏「会话」页与「空间与终端」页中运行中的会话行以旋转加载环替代静态蓝点；分组标题与空间行保持原状态点。
@@ -397,6 +401,8 @@ This file is used for VS Code Marketplace / Open VSX release notes and follows [
 ## 日本語
 
 ### [Unreleased]
+
+### [0.10.0]
 
 #### 追加
 
